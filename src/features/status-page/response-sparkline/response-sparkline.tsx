@@ -34,7 +34,7 @@ export default function ResponseSparkline({
         () => buildSparkline(points, width, height),
         [points, width, height]
     )
-    const gradientId = `fill-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`
+    const gradientId = `fill-${reactId.replaceAll(/[^a-zA-Z0-9_-]/g, '')}`
 
     if (!path) return null
 

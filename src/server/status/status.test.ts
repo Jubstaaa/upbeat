@@ -64,7 +64,9 @@ describe('createStatusSource', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
         const responses = [
             async () => [monitor()],
-            async () => Promise.reject(new Error('timeout')),
+            async () => {
+                throw new Error('timeout')
+            },
         ]
         const { advance, source } = setup(() =>
             (responses.shift() ?? responses[0]!)()
@@ -82,9 +84,9 @@ describe('createStatusSource', () => {
 
     it('reports an error when nothing has loaded yet, and retries after five seconds', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
-        const { advance, fetchMonitors, source } = setup(async () =>
-            Promise.reject(new Error('down'))
-        )
+        const { advance, fetchMonitors, source } = setup(async () => {
+            throw new Error('down')
+        })
         expect(await source()).toEqual({ kind: 'error' })
         advance(2_000)
         await source()
@@ -109,9 +111,9 @@ describe('createStatusSource', () => {
     })
 
     it('asks for setup when the key is rejected', async () => {
-        const { source } = setup(async () =>
-            Promise.reject(new UptimeRobotKeyError())
-        )
+        const { source } = setup(async () => {
+            throw new UptimeRobotKeyError()
+        })
         expect(await source()).toEqual({ kind: 'setup' })
     })
 })
