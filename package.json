@@ -3,6 +3,9 @@
     "version": "1.0.5",
     "packageManager": "bun@1.4.4",
     "private": true,
+    "engines": {
+        "node": ">=24"
+    },
     "type": "module",
     "description": "A beautiful, animated status page for UptimeRobot. Deploy to Vercel, Cloudflare or Docker with one API key.",
     "license": "MIT",
