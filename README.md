@@ -1,12 +1,8 @@
-<p align="center"><img src="assets/icon.svg" width="72" height="72" alt=""></p>
-
-<div align="center">
-
 # upbeat
 
-</div>
+A beautiful, animated status page for UptimeRobot. One read-only API key, no database, deploy in a minute.
 
-<p align="center">A beautiful, animated status page for UptimeRobot.<br>One read-only API key, no database, deploy in a minute.</p>
+<p align="center"><img src="assets/icon.svg" width="72" height="72" alt=""></p>
 
 <p align="center">
   <a href="https://github.com/Jubstaaa/upbeat/actions/workflows/ci.yml"><img src="https://github.com/Jubstaaa/upbeat/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -19,14 +15,6 @@
 <p align="center"><img src="assets/demo.gif" alt="upbeat showing six services, a heartbeat animation and 90-day uptime bars" width="800"></p>
 
 **Live demo:** [status.webgooh.tech](https://status.webgooh.tech)
-
-## What makes it different
-
-- **It feels alive.** A heartbeat runs across the summary card and every row. It speeds up and turns red when something goes down, and flatlines on the service that is down.
-- **Your key stays on the server.** The browser only ever receives the numbers the page shows. UptimeRobot's read-only key can still list every monitor and your alert contacts, so upbeat never ships it to visitors.
-- **It runs on Cloudflare's free plan.** The page is static files served straight from Cloudflare's edge; only `/api/status`, the badge and the feed run code, and they answer from a one-minute edge cache in a millisecond or two.
-- **It is kind to rate limits.** About one UptimeRobot refresh a minute per server, however many people are watching, shared by the page, the badge and the feed.
-- **Nothing to edit.** Configure everything with environment variables, group monitors by renaming them in UptimeRobot, and pull upstream updates without merge conflicts.
 
 ## Features
 
@@ -42,45 +30,25 @@
 - Light and dark themes, `prefers-reduced-motion` support, accent colour
 - Demo mode with sample data
 
-## Deploy
+## What makes it different
 
-You need a **read-only API key**: UptimeRobot → [Integrations & API](https://dashboard.uptimerobot.com/integrations) → Read-only API key.
+- **It feels alive.** A heartbeat runs across the summary card and every row. It speeds up and turns red when something goes down, and flatlines on the service that is down.
+- **Your key stays on the server.** The browser only ever receives the numbers the page shows. UptimeRobot's read-only key can still list every monitor and your alert contacts, so upbeat never ships it to visitors.
+- **It runs on Cloudflare's free plan.** The page is static files served straight from Cloudflare's edge; only `/api/status`, the badge and the feed run code, and they answer from a one-minute edge cache in a millisecond or two.
+- **It is kind to rate limits.** About one UptimeRobot refresh a minute per server, however many people are watching, shared by the page, the badge and the feed.
+- **Nothing to edit.** Configure everything with environment variables, group monitors by renaming them in UptimeRobot, and pull upstream updates without merge conflicts.
 
-### Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJubstaaa%2Fupbeat&env=UPTIMEROBOT_API_KEY&envDescription=Read-only%20API%20key%20from%20UptimeRobot%20%E2%86%92%20Integrations%20%26%20API&envLink=https%3A%2F%2Fdashboard.uptimerobot.com%2Fintegrations&project-name=upbeat&repository-name=upbeat)
-
-The page is served as static files and the API runs as one Node.js function.
-
-### Cloudflare Workers
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Jubstaaa/upbeat)
-
-Paste the key when asked for `UPTIMEROBOT_API_KEY`. To deploy from a clone instead:
+## Getting started
 
 ```sh
 bun install
-bunx wrangler secret put UPTIMEROBOT_API_KEY
-bun run deploy
+echo 'DEMO=true' > .dev.vars
+bun run dev
 ```
 
-Serving it from your own domain? Deploy with `CLOUDFLARE_ENV=production bun run deploy` to turn off the `workers.dev` and preview URLs (the `production` environment in `wrangler.jsonc` deploys the same `upbeat` Worker).
+`bun run dev` runs the Worker locally and reads `.dev.vars` (see `.dev.vars.example`); `bun run start` and Docker read `.env` (see `.env.example`). Both accept the variables in the Environment table.
 
-### Docker
-
-```sh
-docker run -d -p 3000:3000 -e UPTIMEROBOT_API_KEY=ur123456-abcdef ghcr.io/jubstaaa/upbeat:1
-```
-
-Images are published for `linux/amd64` and `linux/arm64`. Tags follow the release version (`1`, `1.0`, `1.0.4`, …) plus `latest`.
-
-### Try it without a key
-
-```sh
-docker run -p 3000:3000 -e DEMO=true ghcr.io/jubstaaa/upbeat:1
-```
-
-## Configuration
+### Environment
 
 | Variable              | Required         | Default                   | What it does                                      |
 | --------------------- | ---------------- | ------------------------- | ------------------------------------------------- |
@@ -93,6 +61,12 @@ docker run -p 3000:3000 -e DEMO=true ghcr.io/jubstaaa/upbeat:1
 | `DEMO`                | no               | `false`                   | Serve sample data without a key                   |
 
 Invalid values are ignored with a log line, never a crash. Set `SITE_URL` when upbeat runs behind a proxy, so feed links use your public address.
+
+### Try it without a key
+
+```sh
+docker run -p 3000:3000 -e DEMO=true ghcr.io/jubstaaa/upbeat:1
+```
 
 ## Groups
 
@@ -139,15 +113,39 @@ Every response carries a Content Security Policy and the usual hardening headers
 
 ## Development
 
+Checks: `bun run lint`, `bun run format:check`, `bun run type-check`, `bun run test`, and `bun run build && bun run test:e2e`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Deployment
+
+You need a **read-only API key**: UptimeRobot → [Integrations & API](https://dashboard.uptimerobot.com/integrations) → Read-only API key.
+
+### Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJubstaaa%2Fupbeat&env=UPTIMEROBOT_API_KEY&envDescription=Read-only%20API%20key%20from%20UptimeRobot%20%E2%86%92%20Integrations%20%26%20API&envLink=https%3A%2F%2Fdashboard.uptimerobot.com%2Fintegrations&project-name=upbeat&repository-name=upbeat)
+
+The page is served as static files and the API runs as one Node.js function.
+
+### Cloudflare Workers
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Jubstaaa/upbeat)
+
+Paste the key when asked for `UPTIMEROBOT_API_KEY`. To deploy from a clone instead:
+
 ```sh
 bun install
-echo 'DEMO=true' > .dev.vars
-bun run dev
+bunx wrangler secret put UPTIMEROBOT_API_KEY
+bun run deploy
 ```
 
-`bun run dev` runs the Worker locally and reads `.dev.vars` (see `.dev.vars.example`); `bun run start` and Docker read `.env` (see `.env.example`). Both accept the variables in the Configuration table.
+Serving it from your own domain? Deploy with `CLOUDFLARE_ENV=production bun run deploy` to turn off the `workers.dev` and preview URLs (the `production` environment in `wrangler.jsonc` deploys the same `upbeat` Worker).
 
-Checks: `bun run lint`, `bun run format:check`, `bun run type-check`, `bun run test`, and `bun run build && bun run test:e2e`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+### Docker
+
+```sh
+docker run -d -p 3000:3000 -e UPTIMEROBOT_API_KEY=ur123456-abcdef ghcr.io/jubstaaa/upbeat:1
+```
+
+Images are published for `linux/amd64` and `linux/arm64`. Tags follow the release version (`1`, `1.0`, `1.0.4`, …) plus `latest`.
 
 ## License
 
