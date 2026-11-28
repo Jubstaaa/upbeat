@@ -25,7 +25,7 @@ jobs:
                   bun-version-file: package.json
             - run: bun install --frozen-lockfile
             - run: bun run build
-            - uses: Jubstaaa/deploy-actions/cloudflare@fc838276e9a31bd2d7726ad0d2b1f6df8e62b1a8 # v2.4.0
+            - uses: Jubstaaa/deploy-actions/cloudflare@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
               with:
                   api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
