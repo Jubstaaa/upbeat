@@ -43,13 +43,6 @@ export interface ResponseTime {
     ms: number
 }
 
-export interface SiteInfo {
-    accentColor: null | string
-    description: string
-    logo: null | string
-    title: string
-}
-
 export interface StatusData {
     dayStarts: number[]
     groups: MonitorGroup[]
@@ -67,3 +60,10 @@ export interface StatusResponse {
 
 export type StatusResult =
     { data: StatusData; kind: 'ok' } | { kind: 'error' } | { kind: 'setup' }
+
+interface SiteInfo {
+    accentColor: null | string
+    description: string
+    logo: null | string
+    title: string
+}
