@@ -113,7 +113,7 @@ Every response carries a Content Security Policy and the usual hardening headers
 
 ## Development
 
-Checks: `bun run lint`, `bun run format:check`, `bun run type-check`, `bun run test`, and `bun run build && bun run test:e2e`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Checks: `bun run lint`, `bun run format:check`, `bun run typecheck`, `bun run test`, and `bun run build && bun run test:e2e`.
 
 ## Deployment
 
