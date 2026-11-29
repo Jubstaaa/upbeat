@@ -18,9 +18,11 @@ function monitor(): UptimeRobotMonitor {
     }
 }
 
-function setup(load: () => Promise<UptimeRobotMonitor[]>) {
+function setup(load: (signal: AbortSignal) => Promise<UptimeRobotMonitor[]>) {
     let now = START
-    const fetchMonitors = vi.fn(load)
+    const fetchMonitors = vi.fn((_query: unknown, signal: AbortSignal) =>
+        load(signal)
+    )
     const source = createStatusSource({ clock: () => now, fetchMonitors })
     return {
         advance: (ms: number) => {
@@ -100,12 +102,24 @@ describe('createStatusSource', () => {
     it('gives up on a hung request after fifteen seconds and then retries', async () => {
         vi.useFakeTimers()
         vi.spyOn(console, 'error').mockImplementation(() => {})
+        vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => {
+            const controller = new AbortController()
+            setTimeout(() => {
+                controller.abort()
+            }, ms)
+            return controller.signal
+        })
         const responses = [
-            () => new Promise<UptimeRobotMonitor[]>(() => {}),
+            (signal: AbortSignal) =>
+                new Promise<UptimeRobotMonitor[]>((_resolve, reject) => {
+                    signal.addEventListener('abort', () => {
+                        reject(new Error('aborted'))
+                    })
+                }),
             async () => [monitor()],
         ]
-        const { advance, fetchMonitors, source } = setup(() =>
-            (responses.shift() ?? responses[0]!)()
+        const { advance, fetchMonitors, source } = setup(signal =>
+            (responses.shift() ?? responses[0]!)(signal)
         )
         const hung = source()
         await vi.advanceTimersByTimeAsync(15_001)
@@ -120,5 +134,26 @@ describe('createStatusSource', () => {
             throw new UptimeRobotKeyError()
         })
         expect(await source()).toEqual({ kind: 'setup' })
+    })
+
+    it('stops serving stale data after an hour and retries every five seconds meanwhile', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        let healthy = true
+        const { advance, fetchMonitors, source } = setup(async () => {
+            if (healthy) return [monitor()]
+            throw new Error('down')
+        })
+        await source()
+        healthy = false
+        advance(61_000)
+        expect(await source()).toMatchObject({ data: { stale: true } })
+        advance(2_000)
+        await source()
+        expect(fetchMonitors).toHaveBeenCalledTimes(2)
+        advance(4_000)
+        expect(await source()).toMatchObject({ data: { stale: true } })
+        expect(fetchMonitors).toHaveBeenCalledTimes(3)
+        advance(3_600_000)
+        expect(await source()).toEqual({ kind: 'error' })
     })
 })
