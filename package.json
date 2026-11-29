@@ -53,7 +53,7 @@
     "devDependencies": {
         "@axe-core/playwright": "^4.14.0",
         "@cloudflare/vite-plugin": "^1.70.1",
-        "@jubstaa/config": "^3.8.0",
+        "@jubstaa/config": "^3.9.0",
         "@playwright/test": "^1.65.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/bun": "^1.4.4",
