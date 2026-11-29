@@ -17,4 +17,4 @@ COPY src ./src
 COPY --from=build /app/dist/client ./dist/client
 USER bun
 EXPOSE 3000
-CMD ["bun", "src/server/bun.ts"]
+CMD ["bun", "src/server/entries/bun.ts"]

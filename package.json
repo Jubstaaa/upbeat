@@ -21,7 +21,7 @@
         "knip": "knip",
         "lint": "eslint",
         "preview": "vite preview",
-        "start": "bun src/server/bun.ts",
+        "start": "bun src/server/entries/bun.ts",
         "test": "vitest run",
         "test:e2e": "playwright test",
         "test:watch": "vitest",

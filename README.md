@@ -101,7 +101,7 @@ On Cloudflare the same code runs as one Worker with static assets; in Docker it 
 
 ## Security headers
 
-Every response carries a Content Security Policy and the usual hardening headers (HSTS, `nosniff`, a strict referrer policy, a permissions policy). They live in [`public/_headers`](public/_headers), which Cloudflare applies to the static files; the Bun server and the Vercel build read the same file, and the API sets matching headers. Framing is allowed so the page can be embedded. Badges send `Cross-Origin-Resource-Policy: cross-origin` so other sites can show them.
+Every response carries a Content Security Policy and the usual hardening headers (HSTS, `nosniff`, a strict referrer policy, a permissions policy). They are defined once in [`src/server/security-headers.ts`](src/server/security-headers.ts). The API and the Bun server apply that middleware directly; the build generates `_headers` from it for Cloudflare's static files and the Vercel routes. Framing is allowed so the page can be embedded. Badges send `Cross-Origin-Resource-Policy: cross-origin` so other sites can show them.
 
 ## Known limits
 

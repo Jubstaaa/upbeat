@@ -1,6 +1,6 @@
-import { cp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, rm, writeFile } from 'node:fs/promises'
 
-import { parseHeadersFile } from '../src/server/headers-file'
+import { getHeaderRules } from '../src/server/security-headers'
 
 const OUTPUT = '.vercel/output'
 const FUNCTION = `${OUTPUT}/functions/api.func`
@@ -10,7 +10,7 @@ await cp('dist/client', `${OUTPUT}/static`, { recursive: true })
 await rm(`${OUTPUT}/static/_headers`)
 
 const result = await Bun.build({
-    entrypoints: ['src/server/vercel.ts'],
+    entrypoints: ['src/server/entries/vercel.ts'],
     format: 'esm',
     minify: true,
     naming: 'index.mjs',
@@ -30,9 +30,7 @@ await writeFile(
     })
 )
 
-const headerRoutes = parseHeadersFile(
-    await readFile('public/_headers', 'utf8')
-).map(({ headers, path }) => ({
+const headerRoutes = (await getHeaderRules()).map(({ headers, path }) => ({
     continue: true,
     headers,
     src: `^${path.replaceAll('.', '\\.').replaceAll('*', '.*')}$`,

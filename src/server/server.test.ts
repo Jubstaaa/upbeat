@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { SiteConfig } from '@/server/config/config.types'
@@ -7,7 +6,7 @@ import type { StatusResult } from '@/status/status.types'
 import { createDemoMonitors } from '@/server/demo/demo'
 import { toStatusData } from '@/server/status/status.utils'
 
-import { parseHeadersFile } from './headers-file'
+import { getHeaderRules } from './security-headers'
 import { createApp } from './server'
 
 const NOW = 1_791_972_000
@@ -140,10 +139,10 @@ describe('errors', () => {
     })
 })
 
+const headerRules = await getHeaderRules()
+
 describe('security headers', () => {
-    const allPaths = parseHeadersFile(
-        readFileSync('public/_headers', 'utf8')
-    ).find(rule => rule.path === '/*')
+    const allPaths = headerRules.find(rule => rule.path === '/*')
     const staticHeaders = new Map(
         Object.entries(allPaths?.headers ?? {}).map(([name, value]) => [
             name.toLowerCase(),
