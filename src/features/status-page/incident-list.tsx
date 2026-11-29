@@ -1,11 +1,11 @@
-import type { Incident } from '@/status/status.types'
+import type { Incident } from '@/shared/status/status.types'
 
 import { cn } from '@/lib/utils'
 import {
     formatDateTime,
     formatIncidentTitle,
     formatOutageDuration,
-} from '@/status/format'
+} from '@/shared/status/format'
 
 interface IncidentListProps {
     incidents: Incident[]

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo } from 'react'
 
 import SummaryCard from '@/features/status-page/summary-card/summary-card'
-import { getDocumentTitle, getFavicon } from '@/status/overall'
+import { getDocumentTitle, getFavicon } from '@/shared/status/overall'
 
 import ErrorScreen from './error-screen'
 import IncidentList from './incident-list'

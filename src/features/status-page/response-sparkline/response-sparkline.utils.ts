@@ -1,7 +1,7 @@
 import { scaleLinear } from 'd3-scale'
 import { line } from 'd3-shape'
 
-import type { ResponseTime } from '@/status/status.types'
+import type { ResponseTime } from '@/shared/status/status.types'
 
 const INSET = 2
 

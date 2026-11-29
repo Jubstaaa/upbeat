@@ -1,4 +1,4 @@
-import type { MonitorState, MonitorStatus } from '@/status/status.types'
+import type { MonitorState, MonitorStatus } from '@/shared/status/status.types'
 
 export interface MonitorRowDetailsProps {
     monitor: MonitorStatus

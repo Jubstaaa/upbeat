@@ -1,4 +1,4 @@
-import type { MonitorState } from '@/status/status.types'
+import type { MonitorState } from '@/shared/status/status.types'
 
 import { cn } from '@/lib/utils'
 

@@ -1,6 +1,7 @@
 import type { OverallState, StatusData } from './status.types'
 
 import { formatDateTime } from './format'
+import { plural } from './plural'
 
 export const OVERALL_TITLES: Record<OverallState, string> = {
     degraded: 'Partial outage',
@@ -49,14 +50,14 @@ export function getOverallDetail(data: StatusData): string {
     if (watched.length === 0) return 'No monitors are being checked yet'
     const down = watched.filter(monitor => monitor.state === 'down').length
     if (down > 0)
-        return `${down} of ${watched.length} services ${down === 1 ? 'is' : 'are'} down`
+        return `${down} of ${watched.length} services ${plural(down, 'is', 'are')} down`
     const pending = watched.filter(
         monitor => monitor.state === 'pending'
     ).length
     if (pending === watched.length) return 'Waiting for the first checks'
     if (pending > 0) {
         const up = watched.length - pending
-        return `${up} ${up === 1 ? 'service is' : 'services are'} up, ${pending} waiting for ${pending === 1 ? 'its' : 'their'} first check`
+        return `${up} ${plural(up, 'service is', 'services are')} up, ${pending} waiting for ${plural(pending, 'its', 'their')} first check`
     }
     return watched.length === 1
         ? 'The service is up'

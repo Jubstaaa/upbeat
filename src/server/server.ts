@@ -5,7 +5,7 @@ import { validator } from 'hono/validator'
 import { z } from 'zod'
 
 import type { SiteConfig } from '@/server/config/config.types'
-import type { StatusResponse, StatusResult } from '@/status/status.types'
+import type { StatusResponse, StatusResult } from '@/shared/status/status.types'
 
 import { getBadgeContent, renderBadge } from '@/server/badge/badge'
 import { renderFeed } from '@/server/feed/feed'

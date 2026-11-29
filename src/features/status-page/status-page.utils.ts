@@ -1,4 +1,4 @@
-import type { StatusResponse } from '@/status/status.types'
+import type { StatusResponse } from '@/shared/status/status.types'
 
 export async function fetchStatus(): Promise<StatusResponse> {
     const response = await fetch('/api/status')

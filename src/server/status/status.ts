@@ -2,7 +2,7 @@ import type {
     MonitorQuery,
     UptimeRobotMonitor,
 } from '@/server/uptimerobot/uptimerobot.schema'
-import type { StatusData, StatusResult } from '@/status/status.types'
+import type { StatusData, StatusResult } from '@/shared/status/status.types'
 
 import { getConfig } from '@/server/config/config'
 import { createDemoMonitors } from '@/server/demo/demo'

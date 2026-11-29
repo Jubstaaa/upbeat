@@ -13,7 +13,7 @@ import type {
     Outage,
     OverallState,
     StatusData,
-} from '@/status/status.types'
+} from '@/shared/status/status.types'
 
 interface IncidentEntry {
     end: null | number

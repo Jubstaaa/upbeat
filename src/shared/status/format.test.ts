@@ -34,6 +34,7 @@ describe('formatDuration', () => {
         [3_900, '1h 5m'],
         [86_400, '1d'],
         [90_000, '1d 1h'],
+        [3_470_400, '40d 4h'],
     ])('%s seconds → %s', (seconds, expected) => {
         expect(formatDuration(seconds)).toBe(expected)
     })
@@ -43,7 +44,9 @@ describe('formatAgo', () => {
     it.each([
         [0, 'just now'],
         [59, 'just now'],
-        [60, 'a minute ago'],
+        [60, '1 minute ago'],
+        [3_540, '59 minutes ago'],
+        [3_600, '1 hour ago'],
         [7_200, '2 hours ago'],
         [172_800, '2 days ago'],
     ])('%s seconds → %s', (seconds, expected) => {

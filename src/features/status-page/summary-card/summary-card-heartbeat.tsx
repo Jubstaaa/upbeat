@@ -1,7 +1,7 @@
-import type { OverallState } from '@/status/status.types'
+import type { OverallState } from '@/shared/status/status.types'
 
 import { cn } from '@/lib/utils'
-import { isAlertState } from '@/status/overall'
+import { isAlertState } from '@/shared/status/overall'
 
 import type { SummaryCardHeartbeatProps } from './summary-card.types'
 

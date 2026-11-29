@@ -1,4 +1,4 @@
-import type { MonitorGroup } from '@/status/status.types'
+import type { MonitorGroup } from '@/shared/status/status.types'
 
 import MonitorRow from '@/features/status-page/monitor-row/monitor-row'
 

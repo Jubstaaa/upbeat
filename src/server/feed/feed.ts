@@ -1,12 +1,12 @@
 import { Feed } from 'feed'
 
-import type { StatusData } from '@/status/status.types'
+import type { StatusData } from '@/shared/status/status.types'
 
 import {
     formatDateTime,
     formatDuration,
     formatIncidentTitle,
-} from '@/status/format'
+} from '@/shared/status/format'
 
 interface FeedEntry {
     date: Date

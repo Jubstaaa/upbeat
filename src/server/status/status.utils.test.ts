@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { UptimeRobotMonitor } from '@/server/uptimerobot/uptimerobot.schema'
-import type { MonitorStatus } from '@/status/status.types'
+import type { MonitorStatus } from '@/shared/status/status.types'
 
 import {
     buildQuery,
