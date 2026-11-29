@@ -34,7 +34,7 @@ jobs:
               run: bun run test:e2e
 
     check:
-        needs: [gate, e2e]
+        needs: [gate, e2e, docker]
         if: ${{ !cancelled() }}
         runs-on: ubuntu-latest
         timeout-minutes: 2
@@ -42,7 +42,8 @@ jobs:
             - env:
                   GATE_RESULT: ${{ needs.gate.result }}
                   E2E_RESULT: ${{ needs.e2e.result }}
-              run: test "$GATE_RESULT" = success && test "$E2E_RESULT" = success
+                  DOCKER_RESULT: ${{ needs.docker.result }}
+              run: test "$GATE_RESULT" = success && test "$E2E_RESULT" = success && test "$DOCKER_RESULT" = success
 
     docker:
         runs-on: ubuntu-latest
