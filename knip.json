@@ -1,6 +1,6 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
-    "entry": ["scripts/build-vercel.ts", "src/server/vercel.ts"],
+    "entry": ["scripts/build-vercel.ts", "src/server/entries/vercel.ts"],
     "ignore": ["src/components/ui/**"],
     "ignoreDependencies": ["eslint-plugin-jsx-a11y"]
 }

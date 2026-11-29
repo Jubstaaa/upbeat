@@ -1,9 +1,12 @@
+import { LRUCache } from 'lru-cache'
+
 import type {
     MonitorQuery,
     UptimeRobotMonitor,
 } from '@/server/uptimerobot/uptimerobot.schema'
 import type { StatusData, StatusResult } from '@/shared/status/status.types'
 
+import { errorMessage } from '@/lib/error-message'
 import { getConfig } from '@/server/config/config'
 import { createDemoMonitors } from '@/server/demo/demo'
 import {
@@ -13,11 +16,6 @@ import {
 
 import { buildQuery, toStatusData } from './status.utils'
 
-interface CachedResult {
-    expiresAt: number
-    result: StatusResult
-}
-
 type StatusSource = () => Promise<StatusResult>
 
 interface StatusSourceOptions {
@@ -25,6 +23,7 @@ interface StatusSourceOptions {
     fetchMonitors: (query: MonitorQuery) => Promise<UptimeRobotMonitor[]>
 }
 
+const CACHE_KEY = 'status'
 const FRESH_MS = 60_000
 const RETRY_MS = 5_000
 const HUNG_MS = 15_000
@@ -33,55 +32,48 @@ export function createStatusSource({
     clock = Date.now,
     fetchMonitors: load,
 }: StatusSourceOptions): StatusSource {
-    let cached: CachedResult | null = null
     let lastGood: null | StatusData = null
-    let pending: null | Promise<StatusResult> = null
-    let pendingSince = 0
 
-    function remember(
-        result: StatusResult,
-        ttl: number,
-        at: number
-    ): StatusResult {
-        cached = { expiresAt: at + ttl, result }
-        return result
-    }
-
-    async function refresh(): Promise<StatusResult> {
-        const startedAt = clock()
-        const now = Math.floor(startedAt / 1_000)
-        try {
-            lastGood = toStatusData(await load(buildQuery(now)), now)
-            return remember({ data: lastGood, kind: 'ok' }, FRESH_MS, startedAt)
-        } catch (error) {
-            if (error instanceof UptimeRobotKeyError)
-                return remember({ kind: 'setup' }, RETRY_MS, startedAt)
-            console.error(
-                `upbeat: could not load UptimeRobot data (${error instanceof Error ? error.message : String(error)})`
-            )
-            if (lastGood)
-                return remember(
-                    { data: { ...lastGood, stale: true }, kind: 'ok' },
-                    FRESH_MS,
-                    startedAt
+    const cache = new LRUCache<string, StatusResult>({
+        fetchMethod: async (_key, _stale, { options }) => {
+            const now = Math.floor(clock() / 1_000)
+            try {
+                lastGood = toStatusData(
+                    await withTimeout(load(buildQuery(now)), HUNG_MS),
+                    now
                 )
-            return remember({ kind: 'error' }, RETRY_MS, startedAt)
-        }
-    }
+                return { data: lastGood, kind: 'ok' }
+            } catch (error) {
+                if (error instanceof UptimeRobotKeyError) {
+                    options.ttl = RETRY_MS
+                    return { kind: 'setup' }
+                }
+                console.error(
+                    `upbeat: could not load UptimeRobot data (${errorMessage(error)})`
+                )
+                if (lastGood)
+                    return { data: { ...lastGood, stale: true }, kind: 'ok' }
+                options.ttl = RETRY_MS
+                return { kind: 'error' }
+            }
+        },
+        max: 1,
+        perf: { now: clock },
+        ttl: FRESH_MS,
+        ttlResolution: 0,
+    })
 
-    return function getCachedStatus() {
-        const now = clock()
-        if (cached && now < cached.expiresAt)
-            return Promise.resolve(cached.result)
-        if (!pending || now - pendingSince > HUNG_MS) {
-            const request: Promise<StatusResult> = refresh().finally(() => {
-                if (pending === request) pending = null
-            })
-            pending = request
-            pendingSince = now
-        }
-        return pending
-    }
+    return async () => (await cache.fetch(CACHE_KEY)) ?? { kind: 'error' }
+}
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+    const timer = Promise.withResolvers<never>()
+    const id = setTimeout(() => {
+        timer.reject(new Error(`no answer after ${ms} ms`))
+    }, ms)
+    return Promise.race([work, timer.promise]).finally(() => {
+        clearTimeout(id)
+    })
 }
 
 let source: null | StatusSource = null

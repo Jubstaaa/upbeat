@@ -1,14 +1,15 @@
 import { Hono } from 'hono'
 import { cache } from 'hono/cache'
-import { secureHeaders } from 'hono/secure-headers'
 import { validator } from 'hono/validator'
 import { z } from 'zod'
 
 import type { SiteConfig } from '@/server/config/config.types'
 import type { StatusResponse, StatusResult } from '@/shared/status/status.types'
 
+import { errorMessage } from '@/lib/error-message'
 import { getBadgeContent, renderBadge } from '@/server/badge/badge'
 import { renderFeed } from '@/server/feed/feed'
+import { securityHeaders } from '@/server/security-headers'
 
 interface ServerDeps {
     getConfig: () => SiteConfig
@@ -27,49 +28,18 @@ const badgeQuery = z.object({
         .optional(),
 })
 
-const SECURITY_HEADERS = secureHeaders({
-    contentSecurityPolicy: {
-        baseUri: ["'self'"],
-
-        connectSrc: ["'self'", 'https://cloudflareinsights.com'],
-        defaultSrc: ["'self'"],
-
-        fontSrc: ["'self'", 'data:'],
-        formAction: ["'self'"],
-
-        imgSrc: ["'self'", 'data:', 'https:'],
-        objectSrc: ["'none'"],
-        scriptSrc: ["'self'", 'https://static.cloudflareinsights.com'],
-        styleSrc: ["'self'"],
-    },
-
-    crossOriginResourcePolicy: 'cross-origin',
-    permissionsPolicy: {
-        camera: [],
-        geolocation: [],
-        microphone: [],
-        payment: [],
-        usb: [],
-    },
-    referrerPolicy: 'strict-origin-when-cross-origin',
-
-    strictTransportSecurity: 'max-age=31536000',
-
-    xFrameOptions: false,
-})
-
 export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
     const app = new Hono()
 
     const loadStatus = (): Promise<StatusResult> =>
         getStatus().catch((error: unknown) => {
             console.error(
-                `upbeat: could not build the status (${error instanceof Error ? error.message : String(error)})`
+                `upbeat: could not build the status (${errorMessage(error)})`
             )
             return { kind: 'error' }
         })
 
-    app.use(SECURITY_HEADERS)
+    app.use(securityHeaders)
 
     if (typeof caches !== 'undefined') {
         for (const route of CACHED_ROUTES) {

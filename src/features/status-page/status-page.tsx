@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import SummaryCard from '@/features/status-page/summary-card/summary-card'
-import { getDocumentTitle, getFavicon } from '@/shared/status/overall'
 
 import ErrorScreen from './error-screen'
 import IncidentList from './incident-list'
@@ -11,7 +10,7 @@ import MonitorGroup from './monitor-group'
 import SetupScreen from './setup-screen'
 import SiteFooter from './site-footer'
 import SiteHeader from './site-header'
-import { useLocationHash } from './status-page.hooks'
+import { useLocationHash, usePageChrome } from './status-page.hooks'
 import StatusPageLoader from './status-page.loader'
 import { fetchStatus } from './status-page.utils'
 
@@ -48,20 +47,7 @@ export default function StatusPage() {
         void refetch()
     }, [refetch])
 
-    useEffect(() => {
-        if (!site) return
-        const root = document.documentElement
-        document.title = data
-            ? getDocumentTitle(data.overall, site.title)
-            : site.title
-        document
-            .querySelector('link[rel="icon"]')
-            ?.setAttribute('href', getFavicon(data?.overall ?? null))
-        if (site.accentColor) {
-            root.dataset.accent = ''
-            root.style.setProperty('--accent', site.accentColor)
-        }
-    }, [data, site])
+    usePageChrome(site, data)
 
     if (isPending) return <StatusPageLoader />
     if (response?.result.kind === 'setup') return <SetupScreen />
