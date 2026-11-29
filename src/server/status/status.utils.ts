@@ -15,6 +15,8 @@ import type {
     StatusData,
 } from '@/shared/status/status.types'
 
+import { summarize } from '@/shared/status/summary'
+
 interface IncidentEntry {
     end: null | number
     monitor: string
@@ -76,12 +78,7 @@ export function getOverall(
     maintenance: MaintenanceWindow[],
     now: number
 ): OverallState {
-    if (maintenance.some(window => window.start <= now && now < window.end))
-        return 'maintenance'
-    const watched = monitors.filter(monitor => monitor.state !== 'paused')
-    const down = watched.filter(monitor => monitor.state === 'down').length
-    if (down === 0) return 'operational'
-    return down === watched.length ? 'outage' : 'degraded'
+    return summarize(monitors, maintenance, now).overall
 }
 
 export function mergeIncidents(entries: IncidentEntry[]): Incident[] {

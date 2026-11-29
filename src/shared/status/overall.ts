@@ -2,6 +2,7 @@ import type { OverallState, StatusData } from './status.types'
 
 import { formatDateTime } from './format'
 import { plural } from './plural'
+import { summarize } from './summary'
 
 export const OVERALL_TITLES: Record<OverallState, string> = {
     degraded: 'Partial outage',
@@ -35,33 +36,26 @@ export function getFavicon(state: null | OverallState): string {
 }
 
 export function getOverallDetail(data: StatusData): string {
-    if (data.overall === 'maintenance') {
-        const active = data.maintenance.find(
-            window =>
-                window.start <= data.updatedAt && data.updatedAt < window.end
-        )
-        return active
-            ? `${active.name} until ${formatDateTime(active.end)}`
+    const { activeMaintenance, down, pending, watched } = summarize(
+        data.groups.flatMap(group => group.monitors),
+        data.maintenance,
+        data.updatedAt
+    )
+    if (data.overall === 'maintenance')
+        return activeMaintenance
+            ? `${activeMaintenance.name} until ${formatDateTime(activeMaintenance.end)}`
             : 'Scheduled maintenance in progress'
-    }
-    const watched = data.groups
-        .flatMap(group => group.monitors)
-        .filter(monitor => monitor.state !== 'paused')
-    if (watched.length === 0) return 'No monitors are being checked yet'
-    const down = watched.filter(monitor => monitor.state === 'down').length
+    if (watched === 0) return 'No monitors are being checked yet'
     if (down > 0)
-        return `${down} of ${watched.length} services ${plural(down, 'is', 'are')} down`
-    const pending = watched.filter(
-        monitor => monitor.state === 'pending'
-    ).length
-    if (pending === watched.length) return 'Waiting for the first checks'
+        return `${down} of ${watched} services ${plural(down, 'is', 'are')} down`
+    if (pending === watched) return 'Waiting for the first checks'
     if (pending > 0) {
-        const up = watched.length - pending
+        const up = watched - pending
         return `${up} ${plural(up, 'service is', 'services are')} up, ${pending} waiting for ${plural(pending, 'its', 'their')} first check`
     }
-    return watched.length === 1
+    return watched === 1
         ? 'The service is up'
-        : `All ${watched.length} services are up`
+        : `All ${watched} services are up`
 }
 
 export function isAlertState(state: OverallState): boolean {
