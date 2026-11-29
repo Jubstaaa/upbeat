@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 
+# hadolint ignore=DL3057
 FROM oven/bun:1-alpine AS build
 WORKDIR /app
 COPY package.json bun.lock ./
@@ -17,4 +18,6 @@ COPY src ./src
 COPY --from=build /app/dist/client ./dist/client
 USER bun
 EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+    CMD ["sh", "-c", "wget -q --spider http://127.0.0.1:$PORT/robots.txt"]
 CMD ["bun", "src/server/entries/bun.ts"]
