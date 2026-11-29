@@ -21,11 +21,12 @@ export class UptimeRobotKeyError extends Error {
 
 export async function fetchMonitors(
     apiKey: string,
-    query: MonitorQuery
+    query: MonitorQuery,
+    signal?: AbortSignal
 ): Promise<UptimeRobotMonitor[]> {
     const monitors: UptimeRobotMonitor[] = []
     for (let offset = 0; ; offset += PAGE_SIZE) {
-        const page = await fetchPage(apiKey, query, offset)
+        const page = await fetchPage(apiKey, query, offset, signal)
         monitors.push(...(page.monitors ?? []))
         if (offset + PAGE_SIZE >= (page.pagination?.total ?? 0)) return monitors
     }
@@ -57,13 +58,16 @@ function buildBody(
 async function fetchPage(
     apiKey: string,
     query: MonitorQuery,
-    offset: number
+    offset: number,
+    signal?: AbortSignal
 ): Promise<UptimeRobotPage> {
     const response = await fetch(ENDPOINT, {
         body: buildBody(apiKey, query, offset),
         cache: 'no-store',
         method: 'POST',
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: signal
+            ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)])
+            : AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!response.ok)
         throw new Error(`UptimeRobot responded with HTTP ${response.status}`)

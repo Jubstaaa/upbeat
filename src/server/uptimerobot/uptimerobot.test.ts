@@ -160,4 +160,32 @@ describe('fetchMonitors', () => {
             'UptimeRobot returned an unexpected response'
         )
     })
+
+    it('stops paging when the caller aborts', async () => {
+        fetchMock.mockImplementation((_url, init) => {
+            const signal = init!.signal!
+            if (fetchMock.mock.calls.length === 1)
+                return Promise.resolve(
+                    respond({
+                        monitors: [monitor(1)],
+                        pagination: { limit: 50, offset: 0, total: 150 },
+                        stat: 'ok',
+                    })
+                )
+            return new Promise<Response>((_resolve, reject) => {
+                signal.addEventListener('abort', () => {
+                    reject(new Error('aborted'))
+                })
+            })
+        })
+        const controller = new AbortController()
+        const result = fetchMonitors(KEY, QUERY, controller.signal)
+        const settled = expect(result).rejects.toBeDefined()
+        await vi.waitFor(() => {
+            expect(fetchMock).toHaveBeenCalledTimes(2)
+        })
+        controller.abort()
+        await settled
+        expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
 })
