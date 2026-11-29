@@ -1,7 +1,3 @@
-import type { PointerEvent } from 'react'
-
-import { useCallback, useRef, useState } from 'react'
-
 import type { DayTone } from '@/status/status.types'
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
@@ -13,10 +9,10 @@ import {
 import { cn } from '@/lib/utils'
 import { dayTone } from '@/status/format'
 
-import type { ActiveBar, UptimeBarsProps } from './uptime-bars.types'
+import type { UptimeBarsProps } from './uptime-bars.types'
 
 import UptimeBarsDay from './uptime-bars-day'
-import { toActiveBar } from './uptime-bars.utils'
+import { useActiveBar } from './uptime-bars.hooks'
 
 const MOBILE_DAYS = 30
 
@@ -28,37 +24,16 @@ const TONES: Record<DayTone, string> = {
 }
 
 export default function UptimeBars({ days, dayStarts, name }: UptimeBarsProps) {
-    const barsRef = useRef<HTMLDivElement>(null)
-
-    const [active, setActive] = useState<ActiveBar | null>(null)
-
-    const handleHover = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        if (event.pointerType === 'touch') return
-        const bar = toActiveBar(event.target, false)
-        if (bar) setActive(bar)
-    }, [])
-
-    const handlePress = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        const bar = toActiveBar(event.target, event.pointerType === 'touch')
-        if (bar) setActive(bar)
-    }, [])
-
-    const handleLeave = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        if (event.pointerType !== 'touch') setActive(null)
-    }, [])
-
-    const handleOpenChange = useCallback((isOpen: boolean) => {
-        if (!isOpen) setActive(null)
-    }, [])
-
-    const handlePointerDownOutside = useCallback((event: Event) => {
-        if (barsRef.current?.contains(event.target as Node))
-            event.preventDefault()
-    }, [])
-
-    const handleOpenAutoFocus = useCallback((event: Event) => {
-        event.preventDefault()
-    }, [])
+    const {
+        active,
+        barsRef,
+        handleHover,
+        handleLeave,
+        handleOpenAutoFocus,
+        handleOpenChange,
+        handlePointerDownOutside,
+        handlePress,
+    } = useActiveBar()
 
     const anchor = active && (
         <span
