@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.6](https://github.com/Jubstaaa/upbeat/compare/v1.0.5...v1.0.6) (2026-11-29)
+
+
+### Bug Fixes
+
+* **status:** abort upstream fetches at the deadline and bound stale fallback ([#70](https://github.com/Jubstaaa/upbeat/issues/70)) ([713b45a](https://github.com/Jubstaaa/upbeat/commit/713b45abd99dbda4b9bc2366dff0158522d4af33))
+
 ## [1.0.5](https://github.com/Jubstaaa/upbeat/compare/v1.0.4...v1.0.5) (2026-11-28)
 
 
