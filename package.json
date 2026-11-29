@@ -1,35 +1,31 @@
 {
     "name": "upbeat",
     "version": "1.0.5",
-    "packageManager": "bun@1.4.4",
     "private": true,
-    "engines": {
-        "node": ">=26"
-    },
-    "type": "module",
     "description": "A beautiful, animated status page for UptimeRobot. Deploy to Vercel, Cloudflare or Docker with one API key.",
-    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/Jubstaaa/upbeat.git"
     },
+    "license": "MIT",
+    "type": "module",
     "scripts": {
-        "dev": "vite",
+        "audit": "bun audit --audit-level=high",
         "build": "vite build",
-        "preview": "vite preview",
-        "start": "bun src/server/entries/bun.ts",
+        "depcruise": "depcruise src scripts --config .dependency-cruiser.ts",
         "deploy": "vite build && wrangler deploy",
-        "lint": "eslint",
+        "dev": "vite",
         "format": "prettier . --write",
         "format:check": "prettier . --check",
-        "test": "vitest run",
-        "test:watch": "vitest",
-        "test:e2e": "playwright test",
-        "audit": "bun audit --audit-level=high",
-        "typecheck": "tsc --noEmit",
-        "knip": "knip",
         "jscpd": "jscpd",
-        "depcruise": "depcruise src scripts --config .dependency-cruiser.ts"
+        "knip": "knip",
+        "lint": "eslint",
+        "preview": "vite preview",
+        "start": "bun src/server/entries/bun.ts",
+        "test": "vitest run",
+        "test:e2e": "playwright test",
+        "test:watch": "vitest",
+        "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "@fontsource-variable/inter": "^5.3.0",
@@ -46,6 +42,7 @@
         "dayjs": "^1.11.23",
         "feed": "^6.0.0",
         "hono": "^4.13.18",
+        "lru-cache": "^11.5.4",
         "lucide-react": "^1.72.0",
         "motion": "^14.14.0",
         "radix-ui": "^1.8.1",
@@ -57,7 +54,7 @@
     "devDependencies": {
         "@axe-core/playwright": "^4.14.0",
         "@cloudflare/vite-plugin": "^1.70.1",
-        "@jubstaa/config": "^3.5.1",
+        "@jubstaa/config": "^3.7.0",
         "@playwright/test": "^1.65.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/bun": "^1.4.4",
@@ -83,6 +80,10 @@
         "vite": "^8.3.8",
         "vitest": "^5.1.1",
         "wrangler": "^4.165.0"
+    },
+    "packageManager": "bun@1.4.4",
+    "engines": {
+        "node": ">=26"
     },
     "cloudflare": {
         "bindings": {

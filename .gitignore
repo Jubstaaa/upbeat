@@ -12,3 +12,6 @@ test-results
 !.dev.vars.example
 .DS_Store
 .vercel
+
+.mcp.json
+.claude
