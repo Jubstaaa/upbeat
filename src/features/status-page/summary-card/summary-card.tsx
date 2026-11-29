@@ -1,13 +1,13 @@
 import { useMemo } from 'react'
 
-import type { OverallState } from '@/status/status.types'
+import type { OverallState } from '@/shared/status/status.types'
 
 import { cn } from '@/lib/utils'
 import {
     getOverallDetail,
     isAlertState,
     OVERALL_TITLES,
-} from '@/status/overall'
+} from '@/shared/status/overall'
 
 import type { SummaryCardProps } from './summary-card.types'
 

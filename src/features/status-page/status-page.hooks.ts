@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
-import type { StatusData, StatusResponse } from '@/status/status.types'
+import type { StatusData, StatusResponse } from '@/shared/status/status.types'
 
-import { getDocumentTitle, getFavicon } from '@/status/overall'
+import { getDocumentTitle, getFavicon } from '@/shared/status/overall'
 
 import { parseHash } from './status-page.utils'
 

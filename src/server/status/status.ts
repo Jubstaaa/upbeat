@@ -4,7 +4,7 @@ import type {
     MonitorQuery,
     UptimeRobotMonitor,
 } from '@/server/uptimerobot/uptimerobot.schema'
-import type { StatusData, StatusResult } from '@/status/status.types'
+import type { StatusData, StatusResult } from '@/shared/status/status.types'
 
 import { errorMessage } from '@/lib/error-message'
 import { getConfig } from '@/server/config/config'

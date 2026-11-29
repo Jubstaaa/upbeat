@@ -1,9 +1,9 @@
 import { makeBadge } from 'badge-maker'
 
-import type { MonitorState, StatusResult } from '@/status/status.types'
+import type { MonitorState, StatusResult } from '@/shared/status/status.types'
 
-import { formatPercent } from '@/status/format'
-import { OVERALL_COLORS, UNKNOWN_COLOR } from '@/status/overall'
+import { formatPercent } from '@/shared/status/format'
+import { OVERALL_COLORS, UNKNOWN_COLOR } from '@/shared/status/overall'
 
 interface BadgeContent {
     color: string

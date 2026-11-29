@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { formatAgo } from '@/status/format'
+import { formatAgo } from '@/shared/status/format'
 
 interface SiteHeaderProps {
     isStale: boolean

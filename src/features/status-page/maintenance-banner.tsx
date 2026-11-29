@@ -1,8 +1,8 @@
 import * as m from 'motion/react-m'
 
-import type { MaintenanceWindow } from '@/status/status.types'
+import type { MaintenanceWindow } from '@/shared/status/status.types'
 
-import { formatDateTime } from '@/status/format'
+import { formatDateTime } from '@/shared/status/format'
 
 interface MaintenanceBannerProps {
     at: number

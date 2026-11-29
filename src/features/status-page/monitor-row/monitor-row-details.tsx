@@ -1,6 +1,6 @@
 import ResponseSparkline from '@/features/status-page/response-sparkline/response-sparkline'
 import { cn } from '@/lib/utils'
-import { formatDateTime, formatOutageDuration } from '@/status/format'
+import { formatDateTime, formatOutageDuration } from '@/shared/status/format'
 
 import type { MonitorRowDetailsProps } from './monitor-row.types'
 

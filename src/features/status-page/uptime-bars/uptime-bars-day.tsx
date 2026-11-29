@@ -1,4 +1,4 @@
-import { formatDay, formatPercent } from '@/status/format'
+import { formatDay, formatPercent } from '@/shared/status/format'
 
 import type { UptimeBarsDayProps } from './uptime-bars.types'
 

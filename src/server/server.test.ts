@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { SiteConfig } from '@/server/config/config.types'
-import type { StatusResult } from '@/status/status.types'
+import type { StatusResult } from '@/shared/status/status.types'
 
 import { createDemoMonitors } from '@/server/demo/demo'
 import { toStatusData } from '@/server/status/status.utils'

@@ -2,7 +2,7 @@ import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useId, useMemo } from 'react'
 
-import type { ResponseTime } from '@/status/status.types'
+import type { ResponseTime } from '@/shared/status/status.types'
 
 import { cn } from '@/lib/utils'
 

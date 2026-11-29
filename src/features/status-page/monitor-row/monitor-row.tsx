@@ -10,7 +10,7 @@ import {
 import ResponseSparkline from '@/features/status-page/response-sparkline/response-sparkline'
 import UptimeBars from '@/features/status-page/uptime-bars/uptime-bars'
 import { cn } from '@/lib/utils'
-import { formatPercent } from '@/status/format'
+import { formatPercent } from '@/shared/status/format'
 
 import type { MonitorRowProps } from './monitor-row.types'
 

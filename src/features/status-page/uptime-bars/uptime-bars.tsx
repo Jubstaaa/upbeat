@@ -1,4 +1,4 @@
-import type { DayTone } from '@/status/status.types'
+import type { DayTone } from '@/shared/status/status.types'
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import {
@@ -7,7 +7,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import { dayTone } from '@/status/format'
+import { dayTone } from '@/shared/status/format'
 
 import type { UptimeBarsProps } from './uptime-bars.types'
 
