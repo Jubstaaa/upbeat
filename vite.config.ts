@@ -4,8 +4,10 @@ import react from '@vitejs/plugin-react'
 import path from 'node:path'
 import { defineConfig } from 'vite'
 
+import { headersFile } from './scripts/headers-plugin'
+
 export default defineConfig({
-    plugins: [react(), tailwindcss(), cloudflare()],
+    plugins: [react(), tailwindcss(), cloudflare(), headersFile()],
     resolve: {
         alias: {
             '@': path.resolve(import.meta.dirname, './src'),
