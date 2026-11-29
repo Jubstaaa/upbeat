@@ -21,6 +21,10 @@ interface IncidentEntry {
     start: number
 }
 
+interface ParsedEntry extends ParsedName {
+    monitor: UptimeRobotMonitor
+}
+
 interface ParsedName {
     group: null | string
     name: string
@@ -125,12 +129,7 @@ export function toStatusData(
     now: number
 ): StatusData {
     const dayStarts = getDayStarts(now)
-    const parsed = raw
-        .map(monitor => ({ monitor, ...parseName(monitor.friendly_name) }))
-        .sort(
-            (a, b) =>
-                compareGroups(a.group, b.group) || a.name.localeCompare(b.name)
-        )
+    const parsed = sortedEntries(raw)
     const ids = uniqueIds(
         parsed.map(entry => entry.monitor),
         parsed.map(entry => entry.name)
@@ -139,19 +138,7 @@ export function toStatusData(
         toMonitorStatus(entry.monitor, ids[index] ?? '', entry.name, dayStarts)
     )
     const maintenance = parseMaintenance(raw, now)
-
-    const groups: MonitorGroup[] = []
-    parsed.forEach((entry, index) => {
-        const base = monitors[index]
-        if (!base) return
-        const monitor = {
-            ...base,
-            outages: base.outages.slice(0, MAX_OUTAGES),
-        }
-        const last = groups.at(-1)
-        if (last?.name === entry.group) last.monitors.push(monitor)
-        else groups.push({ monitors: [monitor], name: entry.group })
-    })
+    const groups = groupMonitors(parsed, monitors)
 
     return {
         dayStarts,
@@ -176,6 +163,25 @@ function compareGroups(a: null | string, b: null | string): number {
     if (a === null) return -1
     if (b === null) return 1
     return a.localeCompare(b)
+}
+
+function groupMonitors(
+    parsed: ParsedEntry[],
+    monitors: MonitorStatus[]
+): MonitorGroup[] {
+    const groups: MonitorGroup[] = []
+    parsed.forEach((entry, index) => {
+        const base = monitors[index]
+        if (!base) return
+        const monitor = {
+            ...base,
+            outages: base.outages.slice(0, MAX_OUTAGES),
+        }
+        const last = groups.at(-1)
+        if (last?.name === entry.group) last.monitors.push(monitor)
+        else groups.push({ monitors: [monitor], name: entry.group })
+    })
+    return groups
 }
 
 function parseMaintenance(
@@ -234,6 +240,15 @@ function parseUptime(
         ),
         uptime: isComplete ? (ratios[HISTORY_DAYS] ?? null) : null,
     }
+}
+
+function sortedEntries(raw: UptimeRobotMonitor[]): ParsedEntry[] {
+    return raw
+        .map(monitor => ({ monitor, ...parseName(monitor.friendly_name) }))
+        .sort(
+            (a, b) =>
+                compareGroups(a.group, b.group) || a.name.localeCompare(b.name)
+        )
 }
 
 function toMonitorStatus(

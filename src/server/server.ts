@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { SiteConfig } from '@/server/config/config.types'
 import type { StatusResponse, StatusResult } from '@/status/status.types'
 
+import { errorMessage } from '@/lib/error-message'
 import { getBadgeContent, renderBadge } from '@/server/badge/badge'
 import { renderFeed } from '@/server/feed/feed'
 
@@ -64,7 +65,7 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
     const loadStatus = (): Promise<StatusResult> =>
         getStatus().catch((error: unknown) => {
             console.error(
-                `upbeat: could not build the status (${error instanceof Error ? error.message : String(error)})`
+                `upbeat: could not build the status (${errorMessage(error)})`
             )
             return { kind: 'error' }
         })
