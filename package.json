@@ -90,5 +90,8 @@
                 "description": "A **read-only** API key from UptimeRobot → [Integrations & API](https://dashboard.uptimerobot.com/integrations)."
             }
         }
+    },
+    "overrides": {
+        "ws": "^8.23.1"
     }
 }
