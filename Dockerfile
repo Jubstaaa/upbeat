@@ -9,6 +9,9 @@ COPY . .
 RUN bun run build
 
 FROM oven/bun:1-alpine
+# Upgrade every base package: a fixed CVE (openssl, busybox, ...) reaches the image on
+# the next build instead of waiting for a new base digest.
+RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000
