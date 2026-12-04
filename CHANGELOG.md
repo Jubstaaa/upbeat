@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.7](https://github.com/Jubstaaa/upbeat/compare/v1.0.6...v1.0.7) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn to 7.1 for GHSA-ghv9-86vm-4v8m ([#76](https://github.com/Jubstaaa/upbeat/issues/76)) ([d8eb99a](https://github.com/Jubstaaa/upbeat/commit/d8eb99aa20d965d363f2c7da375d8cee66977c35))
+* **docker:** upgrade every alpine package in the runtime image ([#79](https://github.com/Jubstaaa/upbeat/issues/79)) ([1b5f6d2](https://github.com/Jubstaaa/upbeat/commit/1b5f6d242a1bbaec7ce43330413836539e461a02))
+
 ## [1.0.6](https://github.com/Jubstaaa/upbeat/compare/v1.0.5...v1.0.6) (2026-11-29)
 
 
