@@ -11,7 +11,7 @@ permissions:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@6f660290de83a65ba982911239149d2d9cac2bba # v3.1.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@d635ffd5b122794733a51119d9b2a4cd92805b3c # v3.1.1
         with:
             build: false
             node-version-file: .node-version
@@ -63,6 +63,6 @@ jobs:
                   tags: upbeat:candidate
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
-            - uses: Jubstaaa/deploy-actions/image-scan@6f660290de83a65ba982911239149d2d9cac2bba # v3.1.0
+            - uses: Jubstaaa/deploy-actions/image-scan@d635ffd5b122794733a51119d9b2a4cd92805b3c # v3.1.1
               with:
                   image: upbeat:candidate
