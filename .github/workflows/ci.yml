@@ -11,7 +11,7 @@ permissions:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@d635ffd5b122794733a51119d9b2a4cd92805b3c # v3.1.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@f523a09e5fcc321adf5c7c5ede0f888af6592e2a # v3.2.0
         with:
             build: false
             node-version-file: .node-version
@@ -36,8 +36,14 @@ jobs:
             - name: Smoke test
               run: bun run test:e2e
 
+    lighthouse:
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@f523a09e5fcc321adf5c7c5ede0f888af6592e2a # v3.2.0
+        with:
+            node-version-file: .node-version
+
     check:
-        needs: [gate, e2e, docker]
+        needs: [gate, e2e, docker, lighthouse]
         if: ${{ !cancelled() }}
         runs-on: ubuntu-latest
         timeout-minutes: 2
@@ -46,7 +52,8 @@ jobs:
                   GATE_RESULT: ${{ needs.gate.result }}
                   E2E_RESULT: ${{ needs.e2e.result }}
                   DOCKER_RESULT: ${{ needs.docker.result }}
-              run: test "$GATE_RESULT" = success && test "$E2E_RESULT" = success && test "$DOCKER_RESULT" = success
+                  LIGHTHOUSE_RESULT: ${{ needs.lighthouse.result }}
+              run: test "$GATE_RESULT" = success && test "$E2E_RESULT" = success && test "$DOCKER_RESULT" = success && { test "$LIGHTHOUSE_RESULT" = success || test "$LIGHTHOUSE_RESULT" = skipped; }
 
     docker:
         runs-on: ubuntu-latest

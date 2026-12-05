@@ -113,7 +113,7 @@ Every response carries a Content Security Policy and the usual hardening headers
 
 ## Development
 
-Checks: `bun run lint`, `bun run format:check`, `bun run typecheck`, `bun run test`, and `bun run build && bun run test:e2e`.
+Checks: `bun run lint`, `bun run format:check`, `bun run typecheck`, `bun run test`, and `bun run build && bun run test:e2e`. `bun run build && bun run lighthouse` runs Lighthouse CI on the page in demo mode (`lighthouserc.json`; fails below 0.9 for performance, 0.95 for accessibility and best practices, 1 for SEO); pull requests run it through the shared `lighthouse` workflow of deploy-actions.
 
 ## Deployment
 
