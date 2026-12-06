@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0](https://github.com/Jubstaaa/upbeat/compare/v1.0.7...v1.1.0) (2026-12-06)
+
+
+### Features
+
+* optional error reports for the Worker and the browser ([#89](https://github.com/Jubstaaa/upbeat/issues/89)) ([b8cb646](https://github.com/Jubstaaa/upbeat/commit/b8cb64623ab8850e7e071a64c154d35c11fe3c9a))
+* report server errors on the Bun and Vercel targets ([#91](https://github.com/Jubstaaa/upbeat/issues/91)) ([131526a](https://github.com/Jubstaaa/upbeat/commit/131526a5c7d12d2402dead43ecb111eff2b26d7f))
+
 ## [1.0.7](https://github.com/Jubstaaa/upbeat/compare/v1.0.6...v1.0.7) (2026-12-04)
 
 
