@@ -3,8 +3,21 @@ import { describe, expect, it } from 'vitest'
 import {
     ASSET_CACHE_CONTROL,
     getHeaderRules,
+    reportingOrigins,
     serializeHeadersFile,
 } from './security-headers'
+
+describe('reportingOrigins', () => {
+    it('lets the page reach the error tracker of the DSN it was built with', () => {
+        expect(reportingOrigins('https://key@errors.example.com/7')).toEqual([
+            'https://errors.example.com',
+        ])
+    })
+
+    it.each([undefined, '', 'not a dsn'])('adds nothing for %s', dsn => {
+        expect(reportingOrigins(dsn)).toEqual([])
+    })
+})
 
 describe('getHeaderRules', () => {
     it('puts the hardening headers on every path under canonical names', async () => {
