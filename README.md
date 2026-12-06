@@ -59,8 +59,10 @@ bun run dev
 | `SITE_URL`            | no               | the request's origin      | Absolute links in the feed                        |
 | `ACCENT_COLOR`        | no               | the theme's green         | Hex colour for "up", e.g. `#6366f1`               |
 | `DEMO`                | no               | `false`                   | Serve sample data without a key                   |
+| `GLITCHTIP_DSN`       | no               |                           | Report Worker errors (Cloudflare Workers only)    |
+| `VITE_GLITCHTIP_DSN`  | no               |                           | Report browser errors; set at build time          |
 
-Invalid values are ignored with a log line, never a crash. Set `SITE_URL` when upbeat runs behind a proxy, so feed links use your public address.
+Invalid values are ignored with a log line, never a crash. The two DSNs take any Sentry-compatible DSN, such as [GlitchTip](https://glitchtip.com)'s: without them nothing is reported and the browser bundle has no error SDK. Reports leave out request details, user data and breadcrumbs ([`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip)); the build adds the DSN's origin to the Content Security Policy. Set `SITE_URL` when upbeat runs behind a proxy, so feed links use your public address.
 
 ### Try it without a key
 

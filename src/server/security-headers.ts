@@ -8,10 +8,23 @@ export interface HeaderRule {
 
 export const ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
+export function reportingOrigins(dsn: string | undefined): string[] {
+    if (!dsn) return []
+    try {
+        return [new URL(dsn).origin]
+    } catch {
+        return []
+    }
+}
+
 export const securityHeaders = secureHeaders({
     contentSecurityPolicy: {
         baseUri: ["'self'"],
-        connectSrc: ["'self'", 'https://cloudflareinsights.com'],
+        connectSrc: [
+            "'self'",
+            'https://cloudflareinsights.com',
+            ...reportingOrigins(process.env.VITE_GLITCHTIP_DSN),
+        ],
         defaultSrc: ["'self'"],
         fontSrc: ["'self'", 'data:'],
         formAction: ["'self'"],
