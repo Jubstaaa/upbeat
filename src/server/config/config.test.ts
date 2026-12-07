@@ -12,6 +12,7 @@ describe('readConfig', () => {
             accentColor: null,
             apiKey: null,
             demo: false,
+            demoTime: null,
             description: 'Live status and uptime.',
             logo: null,
             title: 'Status',
@@ -24,6 +25,7 @@ describe('readConfig', () => {
             readConfig({
                 ACCENT_COLOR: ' #6366F1 ',
                 DEMO: 'TRUE',
+                DEMO_TIME: '2026-01-15T15:00:00+03:00',
                 SITE_DESCRIPTION: 'Our services',
                 SITE_LOGO: 'https://example.com/logo.svg',
                 SITE_TITLE: 'Acme Status',
@@ -34,6 +36,7 @@ describe('readConfig', () => {
             accentColor: '#6366F1',
             apiKey: 'ur123-abc',
             demo: true,
+            demoTime: 1_768_478_400,
             description: 'Our services',
             logo: 'https://example.com/logo.svg',
             title: 'Acme Status',
@@ -58,15 +61,17 @@ describe('readConfig', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {})
         const config = readConfig({
             ACCENT_COLOR: 'green',
+            DEMO_TIME: '2026-01-15',
             SITE_LOGO: 'javascript:alert(1)',
             SITE_URL: 'status.example.com',
         })
         expect(config).toMatchObject({
             accentColor: null,
+            demoTime: null,
             logo: null,
             url: null,
         })
-        expect(error).toHaveBeenCalledTimes(3)
+        expect(error).toHaveBeenCalledTimes(4)
         expect(error.mock.calls[0]![0]).toContain('ACCENT_COLOR')
     })
 })
