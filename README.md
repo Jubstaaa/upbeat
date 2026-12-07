@@ -4,14 +4,6 @@ A beautiful, animated status page for UptimeRobot. One read-only API key, no dat
 
 <p align="center"><img src="assets/icon.svg" width="72" height="72" alt=""></p>
 
-<p align="center">
-  <a href="https://github.com/Jubstaaa/upbeat/actions/workflows/ci.yml"><img src="https://github.com/Jubstaaa/upbeat/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/Jubstaaa/upbeat/releases"><img src="https://img.shields.io/github/v/release/Jubstaaa/upbeat" alt="Release"></a>
-  <a href="https://github.com/Jubstaaa/upbeat/pkgs/container/upbeat"><img src="https://img.shields.io/badge/docker-ghcr.io%2Fjubstaaa%2Fupbeat-blue" alt="Docker"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Jubstaaa/upbeat" alt="MIT license"></a>
-  <a href="https://status.webgooh.tech"><img src="https://status.webgooh.tech/badge.svg" alt="Live demo status"></a>
-</p>
-
 <p align="center"><img src="assets/demo.gif" alt="upbeat showing six services, a heartbeat animation and 90-day uptime bars" width="800"></p>
 
 **Live demo:** [status.webgooh.tech](https://status.webgooh.tech)
@@ -30,13 +22,26 @@ A beautiful, animated status page for UptimeRobot. One read-only API key, no dat
 - Light and dark themes, `prefers-reduced-motion` support, accent colour
 - Demo mode with sample data
 
-## What makes it different
+## Architecture
+
+```mermaid
+flowchart LR
+    visitor[Visitor] --> page[React SPA, static files]
+    page -->|every minute| api[Hono API: /api/status, badge, feed]
+    api --> cache[(Memory and edge cache, 1 minute)]
+    cache -->|at most once a minute| ur[UptimeRobot getMonitors]
+    api -.-> gt[GlitchTip, optional]
+```
+
+A Vite-built React page plus a small [Hono](https://hono.dev) API. On Cloudflare the same code runs as one Worker with static assets; in Docker, Bun serves both; on Vercel the API is one Node.js function. The API returns only what the page shows, and if UptimeRobot is unreachable the last good data stays with a "Data may be out of date" note.
 
 - **It feels alive.** A heartbeat runs across the summary card and every row. It speeds up and turns red when something goes down, and flatlines on the service that is down.
 - **Your key stays on the server.** The browser only ever receives the numbers the page shows. UptimeRobot's read-only key can still list every monitor and your alert contacts, so upbeat never ships it to visitors.
 - **It runs on Cloudflare's free plan.** The page is static files served straight from Cloudflare's edge; only `/api/status`, the badge and the feed run code, and they answer from a one-minute edge cache in a millisecond or two.
 - **It is kind to rate limits.** About one UptimeRobot refresh a minute per server, however many people are watching, shared by the page, the badge and the feed.
 - **Nothing to edit.** Configure everything with environment variables, group monitors by renaming them in UptimeRobot, and pull upstream updates without merge conflicts.
+
+- Security headers are defined once in [`src/server/security-headers.ts`](src/server/security-headers.ts); the servers apply them as middleware and the build generates `_headers` for static files. Framing is allowed so the page can be embedded, and badges send `Cross-Origin-Resource-Policy: cross-origin`.
 
 ## Getting started
 
@@ -70,11 +75,13 @@ Invalid values are ignored with a log line, never a crash. The two DSNs take any
 docker run -p 3000:3000 -e DEMO=true ghcr.io/jubstaaa/upbeat:1
 ```
 
-## Groups
+## Usage
+
+### Groups
 
 Name a monitor `Group / Name` in UptimeRobot and it appears under that group: `Websites / example.com` shows as `example.com` under **Websites**. The separator is a slash with spaces around it, so URL-like names such as `api.example.com/health` stay as they are. Monitors without a group are listed first under **Services**. Groups and monitors are sorted alphabetically.
 
-## Badges
+### Badges
 
 Live from [status.webgooh.tech](https://status.webgooh.tech):
 
@@ -91,21 +98,11 @@ Add them to your own README:
 
 The overall badge reads `status | operational`, `degraded`, `outage` or `maintenance`. A monitor badge reads `<name> | up 99.98%`. The monitor id is the one in the page's `#…` link when you expand its row.
 
-## Feed
+### Feed
 
 Subscribe to `https://status.example.com/feed.xml` in any feed reader to hear about incidents and scheduled maintenance.
 
-## How it works
-
-upbeat is a React single-page app built with Vite, plus a small [Hono](https://hono.dev) API. The page is plain static files. The API calls UptimeRobot's `getMonitors` at most once a minute, keeps the result in memory and, on Cloudflare, in the edge cache, and returns only what the page shows. The page loads `/api/status` and refreshes it every minute. If UptimeRobot is unreachable, the last good data keeps showing with a "Data may be out of date" note.
-
-On Cloudflare the same code runs as one Worker with static assets; in Docker it runs on Bun, which serves both the API and the page.
-
-## Security headers
-
-Every response carries a Content Security Policy and the usual hardening headers (HSTS, `nosniff`, a strict referrer policy, a permissions policy). They are defined once in [`src/server/security-headers.ts`](src/server/security-headers.ts). The API and the Bun server apply that middleware directly; the build generates `_headers` from it for Cloudflare's static files and the Vercel routes. Framing is allowed so the page can be embedded. Badges send `Cross-Origin-Resource-Policy: cross-origin` so other sites can show them.
-
-## Known limits
+### Known limits
 
 - Maintenance windows only exist on paid UptimeRobot plans, and upbeat shows one-time windows only; recurring windows are skipped because their times have no time zone in the API.
 - History is fixed at 90 days and days are in UTC.
@@ -115,7 +112,11 @@ Every response carries a Content Security Policy and the usual hardening headers
 
 ## Development
 
-Checks: `bun run lint`, `bun run format:check`, `bun run typecheck`, `bun run test`, and `bun run build && bun run test:e2e`. `bun run build && bun run lighthouse` runs Lighthouse CI on the page in demo mode (`lighthouserc.json`; fails below 0.9 for performance, 0.95 for accessibility and best practices, 1 for SEO); pull requests run it through the shared `lighthouse` workflow of deploy-actions.
+```sh
+bun run lint && bun run format:check && bun run typecheck && bun run test
+bun run build && bun run test:e2e
+bun run build && bun run lighthouse
+```
 
 ## Deployment
 
@@ -148,6 +149,10 @@ docker run -d -p 3000:3000 -e UPTIMEROBOT_API_KEY=ur123456-abcdef ghcr.io/jubsta
 ```
 
 Images are published for `linux/amd64` and `linux/arm64`. Tags follow the release version (`1`, `1.0`, `1.0.4`, …) plus `latest`.
+
+### This repository's own releases
+
+release-please opens the release pull request; its tag runs `release.yml`, which checks, builds and pushes the multi-arch Docker image and publishes the GitHub release. Every push to `main` deploys the live demo through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), and `rollback.yml` serves a previous Worker version on demand.
 
 ## License
 
