@@ -76,9 +76,9 @@ export function createStatusSource({
 let source: null | StatusSource = null
 
 export function getStatus(): Promise<StatusResult> {
-    const { apiKey, demo } = getConfig()
+    const { apiKey, demo, demoTime } = getConfig()
     if (demo) {
-        const now = Math.floor(Date.now() / 1_000)
+        const now = demoTime ?? Math.floor(Date.now() / 1_000)
         return Promise.resolve({
             data: toStatusData(createDemoMonitors(now), now),
             kind: 'ok',

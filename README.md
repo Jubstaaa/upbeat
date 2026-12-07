@@ -59,6 +59,7 @@ bun run dev
 | `SITE_URL`            | no               | the request's origin      | Absolute links in the feed                        |
 | `ACCENT_COLOR`        | no               | the theme's green         | Hex colour for "up", e.g. `#6366f1`               |
 | `DEMO`                | no               | `false`                   | Serve sample data without a key                   |
+| `DEMO_TIME`           | no               | the current time          | Fixed ISO 8601 time for the sample data           |
 | `GLITCHTIP_DSN`       | no               |                           | Report server errors                              |
 | `VITE_GLITCHTIP_DSN`  | no               |                           | Report browser errors; set at build time          |
 

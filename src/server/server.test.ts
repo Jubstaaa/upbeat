@@ -15,6 +15,7 @@ const CONFIG: SiteConfig = {
     accentColor: '#6366f1',
     apiKey: 'ur-secret-key',
     demo: false,
+    demoTime: null,
     description: 'Our services',
     logo: null,
     title: 'Acme Status',
