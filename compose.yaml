@@ -1,0 +1,22 @@
+services:
+    dev:
+        build:
+            target: dev
+        command: [bun, run, dev, --host, 0.0.0.0]
+        ports:
+            - 127.0.0.1:5173:5173
+        volumes:
+            - .:/app
+            - node_modules:/app/node_modules
+        env_file:
+            - path: .env
+              required: false
+        develop:
+            watch:
+                - path: package.json
+                  action: restart
+                - path: bun.lock
+                  action: restart
+
+volumes:
+    node_modules:

@@ -45,13 +45,20 @@ A Vite-built React page plus a small [Hono](https://hono.dev) API. On Cloudflare
 
 ## Getting started
 
+Requires Docker only.
+
 ```sh
-bun install
 echo 'DEMO=true' > .dev.vars
-bun run dev
+docker compose up --watch
 ```
 
-`bun run dev` runs the Worker locally and reads `.dev.vars` (see `.dev.vars.example`); `bun run start` and Docker read `.env` (see `.env.example`). Both accept the variables in the Environment table.
+This installs the dependencies inside the container and runs `vite` with the Cloudflare plugin on http://localhost:5173; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+
+```sh
+docker compose run --rm dev bun run verify
+```
+
+The local Worker reads `.dev.vars` (see `.dev.vars.example`); `bun run start` and the production image read `.env` (see `.env.example`). Both accept the variables in the Environment table.
 
 ### Environment
 
@@ -114,10 +121,10 @@ Subscribe to `https://status.example.com/feed.xml` in any feed reader to hear ab
 ## Development
 
 ```sh
-bun run lint && bun run format:check && bun run typecheck && bun run test
-bun run build && bun run test:e2e
-bun run build && bun run lighthouse
+docker compose run --rm dev bun run verify
 ```
+
+The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request.
 
 ## Deployment
 
