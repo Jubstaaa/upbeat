@@ -27,7 +27,7 @@ jobs:
             - run: bun run build
               env:
                   VITE_GLITCHTIP_DSN: ${{ vars.VITE_GLITCHTIP_DSN }}
-            - uses: Jubstaaa/deploy-actions/cloudflare@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
+            - uses: Jubstaaa/deploy-actions/cloudflare@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
               with:
                   api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
