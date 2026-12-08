@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0](https://github.com/Jubstaaa/upbeat/compare/v1.1.0...v1.2.0) (2026-12-08)
+
+
+### Features
+
+* fix the sample data time with DEMO_TIME for repeatable screenshots ([#97](https://github.com/Jubstaaa/upbeat/issues/97)) ([7af3fce](https://github.com/Jubstaaa/upbeat/commit/7af3fcea0dea24715f6411921c0e7eb1bc322233))
+* run local development in Docker ([#107](https://github.com/Jubstaaa/upbeat/issues/107)) ([608c14b](https://github.com/Jubstaaa/upbeat/commit/608c14b2784fc97973f37e250872aadd63141b2f))
+
 ## [1.1.0](https://github.com/Jubstaaa/upbeat/compare/v1.0.7...v1.1.0) (2026-12-06)
 
 

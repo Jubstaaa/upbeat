@@ -1,6 +1,6 @@
 {
     "name": "upbeat",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "private": true,
     "description": "A beautiful, animated status page for UptimeRobot. Deploy to Vercel, Cloudflare or Docker with one API key.",
     "repository": {
