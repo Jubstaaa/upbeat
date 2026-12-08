@@ -11,7 +11,7 @@ permissions:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@7910066b70792f3464b39512ddcccd453f26124b # v5.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
         with:
             build: false
             node-version-file: .node-version
@@ -38,13 +38,13 @@ jobs:
 
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@7910066b70792f3464b39512ddcccd453f26124b # v5.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
         with:
             node-version-file: .node-version
 
     visual:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@7910066b70792f3464b39512ddcccd453f26124b # v5.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
         with:
             node-version-file: .node-version
             clock: 2026-01-15T12:00:00Z
@@ -75,6 +75,6 @@ jobs:
                   tags: upbeat:candidate
                   cache-from: type=gha
                   cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
-            - uses: Jubstaaa/deploy-actions/image-scan@7910066b70792f3464b39512ddcccd453f26124b # v5.0.0
+            - uses: Jubstaaa/deploy-actions/image-scan@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
                   image: upbeat:candidate
