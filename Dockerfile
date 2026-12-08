@@ -12,7 +12,7 @@ RUN ln -s bun /usr/local/bin/bunx \
 WORKDIR /app
 USER node
 ENTRYPOINT ["sh", "-c", "bun install --frozen-lockfile && exec \"$@\"", "--"]
-CMD ["bun", "run", "dev", "--host", "0.0.0.0"]
+CMD ["bun", "run", "dev"]
 
 # hadolint ignore=DL3057
 FROM oven/bun:1-alpine AS build

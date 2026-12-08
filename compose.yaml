@@ -2,6 +2,7 @@ services:
     dev:
         build:
             target: dev
+        command: [bun, run, dev, --host, 0.0.0.0]
         ports:
             - 127.0.0.1:5173:5173
         volumes:
