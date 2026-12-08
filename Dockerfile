@@ -3,7 +3,6 @@
 # hadolint ignore=DL3057
 FROM oven/bun:1.4.4-slim@sha256:1846adf22496bd711036aae8be147e57bdebbaea2e5264e3e0b5af1db187d9a4 AS bun
 
-# workerd (the Cloudflare Vite plugin) needs glibc, and the full Debian image already ships git and CA certificates.
 # hadolint ignore=DL3057
 FROM node:26@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a AS dev
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
