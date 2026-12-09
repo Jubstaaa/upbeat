@@ -52,7 +52,7 @@ echo 'DEMO=true' > .dev.vars
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container and runs `vite` with the Cloudflare plugin on http://localhost:5173; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+This installs the dependencies inside the container and runs `vite` with the Cloudflare plugin on http://localhost:5173; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook hooks of [configs](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged files before each commit, and `typecheck` before each push. If the hooks are missing, write them with `docker compose run --rm dev bunx lefthook install`. Run all checks (format, lint, typecheck, test, knip, jscpd, depcruise and build) by hand with:
 
 ```sh
 docker compose run --rm dev bun run verify
@@ -124,7 +124,7 @@ Subscribe to `https://status.example.com/feed.xml` in any feed reader to hear ab
 docker compose run --rm dev bun run verify
 ```
 
-The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request.
+The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request, together with a shared smoke test of the demo server in Chromium, Firefox and WebKit.
 
 ## Deployment
 
@@ -160,7 +160,7 @@ Images are published for `linux/amd64` and `linux/arm64`. Tags follow the releas
 
 ### This repository's own releases
 
-release-please opens the release pull request; its tag runs `release.yml`, which checks, builds and pushes the multi-arch Docker image and publishes the GitHub release. Every push to `main` deploys the live demo through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), and `rollback.yml` serves a previous Worker version on demand.
+release-please opens the release pull request; its tag runs `release.yml`, which checks, builds and pushes the multi-arch Docker image and publishes the GitHub release. A push to `main` that changes the app runs `deploy.yml`: it runs CI on that commit, then the `cloudflare-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions) builds and deploys the live demo in the `Production` environment. `rollback.yml` serves a previous Worker version on demand.
 
 ## License
 
