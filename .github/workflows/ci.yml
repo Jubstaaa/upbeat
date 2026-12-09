@@ -3,15 +3,18 @@ name: CI
 on:
     pull_request:
         branches: [main]
-    push:
-        branches: [main]
+    workflow_call:
 
 permissions:
     contents: read
 
+concurrency:
+    group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             build: false
             node-version-file: .node-version
@@ -36,32 +39,25 @@ jobs:
             - name: Smoke test
               run: bun run test:e2e
 
+    smoke:
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+        with:
+            node-version-file: .node-version
+            build-script: build
+            start-command: DEMO=true DEMO_TIME=2026-01-15T12:00:00Z bun run start
+            base-urls: http://localhost:3000
+            paths: /
+
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             node-version-file: .node-version
-
-    visual:
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
-        with:
-            node-version-file: .node-version
-            clock: 2026-01-15T12:00:00Z
-
-    check:
-        if: always()
-        needs: [gate, e2e, docker, lighthouse, visual]
-        runs-on: ubuntu-latest
-        timeout-minutes: 2
-        steps:
-            - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-              with:
-                  allowed-skips: lighthouse, visual
-                  jobs: ${{ toJSON(needs) }}
 
     docker:
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -75,6 +71,17 @@ jobs:
                   tags: upbeat:candidate
                   cache-from: type=gha
                   cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
-            - uses: Jubstaaa/deploy-actions/image-scan@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
+            - uses: Jubstaaa/deploy-actions/image-scan@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
               with:
                   image: upbeat:candidate
+
+    check:
+        if: always()
+        needs: [gate, e2e, smoke, lighthouse, docker]
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+              with:
+                  allowed-skips: ${{ github.event_name != 'pull_request' && 'smoke, lighthouse' || '' }}
+                  jobs: ${{ toJSON(needs) }}

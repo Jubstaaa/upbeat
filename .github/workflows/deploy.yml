@@ -3,31 +3,35 @@ name: Deploy
 on:
     push:
         branches: [main]
+        paths-ignore:
+            - '.github/**'
+            - '*.md'
+            - renovate.json
+            - lefthook.yml
+            - compose.yaml
+            - '.devcontainer/**'
     workflow_dispatch:
 
 permissions:
     contents: read
 
-concurrency:
-    group: deploy-${{ github.workflow }}
-    cancel-in-progress: false
-
 jobs:
+    ci:
+        uses: ./.github/workflows/ci.yml
+
     deploy:
-        runs-on: ubuntu-latest
-        timeout-minutes: 20
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-              with:
-                  bun-version-file: package.json
-            - run: bun install --frozen-lockfile
-            - run: bun run build
-              env:
-                  VITE_GLITCHTIP_DSN: ${{ vars.VITE_GLITCHTIP_DSN }}
-            - uses: Jubstaaa/deploy-actions/cloudflare@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
-              with:
-                  api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-                  account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        needs: ci
+        if: ${{ !cancelled() }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-deploy.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+        permissions:
+            contents: read
+            issues: write
+        with:
+            ci-result: ${{ needs.ci.result }}
+            url: https://status.webgooh.tech
+            node-version-file: .node-version
+            env: |
+                VITE_GLITCHTIP_DSN=${{ vars.VITE_GLITCHTIP_DSN }}
+        secrets:
+            CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+            CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
