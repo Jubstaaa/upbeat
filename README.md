@@ -124,7 +124,7 @@ Subscribe to `https://status.example.com/feed.xml` in any feed reader to hear ab
 docker compose run --rm dev bun run verify
 ```
 
-The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request, together with a shared smoke test of the demo server in Chromium, Firefox and WebKit.
+The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request, together with a shared smoke test of the demo server on the same five devices.
 
 ## Deployment
 
@@ -160,7 +160,7 @@ Images are published for `linux/amd64` and `linux/arm64`. Tags follow the releas
 
 ### This repository's own releases
 
-release-please opens the release pull request; its tag runs `release.yml`, which checks, builds and pushes the multi-arch Docker image and publishes the GitHub release. A push to `main` that changes the app runs `deploy.yml`: it runs CI on that commit, then the `cloudflare-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions) builds and deploys the live demo in the `Production` environment. `rollback.yml` serves a previous Worker version on demand.
+release-please opens the release pull request; its tag runs `release.yml`, which checks, builds and pushes the multi-arch Docker image and publishes the GitHub release. A push to `main` that changes the app runs `deploy.yml`: it runs CI on that commit, then the `cloudflare-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions) builds and deploys the live demo in the `Production` environment. After a successful deploy, the shared Playwright smoke test checks the live demo on five devices (Desktop Chrome, Firefox and Safari, Pixel 7, iPhone 15). `rollback.yml` serves a previous Worker version on demand.
 
 ## License
 
