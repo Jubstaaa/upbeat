@@ -13,7 +13,7 @@ permissions:
 
 jobs:
     rollback:
-        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-rollback.yml@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-rollback.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
         with:
             version: ${{ inputs.version }}
             environment: Production
