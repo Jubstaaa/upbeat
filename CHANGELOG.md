@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.1](https://github.com/Jubstaaa/upbeat/compare/v1.2.0...v1.2.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* pin the image base and health-check the server ([#115](https://github.com/Jubstaaa/upbeat/issues/115)) ([4c43846](https://github.com/Jubstaaa/upbeat/commit/4c43846c8ef13f8aa5439540d190e06823422d46))
+
 ## [1.2.0](https://github.com/Jubstaaa/upbeat/compare/v1.1.0...v1.2.0) (2026-12-08)
 
 
