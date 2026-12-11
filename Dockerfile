@@ -15,14 +15,14 @@ ENTRYPOINT ["sh", "-c", "bun install --frozen-lockfile && exec \"$@\"", "--"]
 CMD ["bun", "run", "dev"]
 
 # hadolint ignore=DL3057
-FROM oven/bun:1-alpine AS build
+FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1-alpine
+FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a
 RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production \
@@ -34,5 +34,5 @@ COPY --from=build /app/dist/client ./dist/client
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["sh", "-c", "wget -q --spider http://127.0.0.1:$PORT/robots.txt"]
+    CMD ["sh", "-c", "wget -q --spider http://127.0.0.1:$PORT/up"]
 CMD ["bun", "src/server/entries/bun.ts"]

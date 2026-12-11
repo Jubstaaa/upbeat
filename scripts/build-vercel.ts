@@ -25,7 +25,7 @@ await writeFile(
     JSON.stringify({
         handler: 'index.mjs',
         launcherType: 'Nodejs',
-        runtime: 'nodejs22.x',
+        runtime: 'nodejs26.x',
         shouldAddHelpers: false,
     })
 )
