@@ -37,6 +37,19 @@ const ok: StatusResult = {
     kind: 'ok',
 }
 
+describe('GET /up', () => {
+    it('answers without building the status', async () => {
+        const getStatus = vi.fn<() => Promise<StatusResult>>()
+        const response = await createApp({
+            getConfig: () => CONFIG,
+            getStatus,
+        }).request('/up')
+        expect(response.status).toBe(200)
+        expect(await response.text()).toBe('OK')
+        expect(getStatus).not.toHaveBeenCalled()
+    })
+})
+
 describe('GET /api/status', () => {
     it('returns the data and the public site settings', async () => {
         const response = await app(ok).request('/api/status')
