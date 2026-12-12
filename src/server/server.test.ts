@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { SiteConfig } from '@/server/config/config.types'
 import type { StatusResult } from '@/shared/status/status.types'
@@ -150,6 +150,57 @@ describe('errors', () => {
         await app(new Error('boom')).request('/api/status')
         expect(log).toHaveBeenCalledWith(expect.stringContaining('boom'))
         log.mockRestore()
+    })
+})
+
+describe('edge cache', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it('ignores query strings except the badge monitor', async () => {
+        const match = vi.fn<(key: string) => Promise<undefined>>(
+            async () => undefined
+        )
+        vi.stubGlobal('caches', {
+            open: async () => ({ match, put: async () => {} }),
+        })
+        const cached = app(ok)
+        const executionCtx = {
+            passThroughOnException: () => {},
+            props: {},
+            waitUntil: () => {},
+        }
+        const keys: string[] = []
+        for (const path of [
+            '/api/status',
+            '/api/status?x=1',
+            '/feed.xml',
+            '/feed.xml?monitor=public-api',
+            '/badge.svg?monitor=public-api',
+            '/badge.svg?x=1&monitor=public-api',
+            '/badge.svg',
+            '/badge.svg?x=2',
+        ]) {
+            match.mockClear()
+            await cached.request(path, undefined, undefined, executionCtx)
+            keys.push(match.mock.calls[0]?.[0] ?? '')
+        }
+        const [
+            status,
+            statusJunk,
+            feed,
+            feedJunk,
+            badge,
+            badgeJunk,
+            all,
+            allJunk,
+        ] = keys
+        expect(statusJunk).toBe(status)
+        expect(feedJunk).toBe(feed)
+        expect(badgeJunk).toBe(badge)
+        expect(allJunk).toBe(all)
+        expect(badge).not.toBe(all)
     })
 })
 
