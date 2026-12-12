@@ -12,6 +12,7 @@ import { createDemoMonitors } from '@/server/demo/demo'
 import {
     fetchMonitors,
     UptimeRobotKeyError,
+    UptimeRobotRateLimitError,
 } from '@/server/uptimerobot/uptimerobot'
 
 import { buildQuery, toStatusData } from './status.utils'
@@ -55,7 +56,10 @@ export function createStatusSource({
                 console.error(
                     `upbeat: could not load UptimeRobot data (${errorMessage(error)})`
                 )
-                options.ttl = RETRY_MS
+                options.ttl =
+                    error instanceof UptimeRobotRateLimitError
+                        ? Math.max(error.retryAfterMs, FRESH_MS)
+                        : RETRY_MS
                 if (
                     lastGood &&
                     now - lastGood.updatedAt <= MAX_STALE_MS / 1_000

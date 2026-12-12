@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { UptimeRobotMonitor } from '@/server/uptimerobot/uptimerobot.schema'
 
-import { UptimeRobotKeyError } from '@/server/uptimerobot/uptimerobot'
+import {
+    UptimeRobotKeyError,
+    UptimeRobotRateLimitError,
+} from '@/server/uptimerobot/uptimerobot'
 
 import { createStatusSource } from './status'
 
@@ -155,5 +158,42 @@ describe('createStatusSource', () => {
         expect(fetchMonitors).toHaveBeenCalledTimes(3)
         advance(3_600_000)
         expect(await source()).toEqual({ kind: 'error' })
+    })
+
+    it('keeps the last data and waits for Retry-After when rate limited', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        let limited = false
+        const { advance, fetchMonitors, source } = setup(async () => {
+            if (limited) throw new UptimeRobotRateLimitError(300_000)
+            return [monitor()]
+        })
+        await source()
+        limited = true
+        advance(61_000)
+        expect(await source()).toMatchObject({
+            data: { stale: true },
+            kind: 'ok',
+        })
+        advance(299_000)
+        expect(await source()).toMatchObject({ data: { stale: true } })
+        expect(fetchMonitors).toHaveBeenCalledTimes(2)
+        limited = false
+        advance(2_000)
+        expect(await source()).toMatchObject({ data: { stale: false } })
+        expect(fetchMonitors).toHaveBeenCalledTimes(3)
+    })
+
+    it('waits at least the normal minute after a rate limit with a short Retry-After', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        const { advance, fetchMonitors, source } = setup(async () => {
+            throw new UptimeRobotRateLimitError(1_000)
+        })
+        expect(await source()).toEqual({ kind: 'error' })
+        advance(59_000)
+        await source()
+        expect(fetchMonitors).toHaveBeenCalledTimes(1)
+        advance(2_000)
+        await source()
+        expect(fetchMonitors).toHaveBeenCalledTimes(2)
     })
 })
