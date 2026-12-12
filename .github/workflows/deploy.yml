@@ -45,3 +45,4 @@ jobs:
         with:
             base-urls: https://status.webgooh.tech
             wait-for-url: 60
+            expected-statuses: 503:/api/status
