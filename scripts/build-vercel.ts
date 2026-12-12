@@ -1,5 +1,6 @@
 import { cp, rm, writeFile } from 'node:fs/promises'
 
+import { SERVER_ROUTES } from '../src/server/routes'
 import { getHeaderRules } from '../src/server/security-headers'
 
 const OUTPUT = '.vercel/output'
@@ -30,10 +31,13 @@ await writeFile(
     })
 )
 
+const toPattern = (path: string): string =>
+    path.replaceAll('.', '\\.').replaceAll('*', '.*')
+
 const headerRoutes = (await getHeaderRules()).map(({ headers, path }) => ({
     continue: true,
     headers,
-    src: `^${path.replaceAll('.', '\\.').replaceAll('*', '.*')}$`,
+    src: `^${toPattern(path)}$`,
 }))
 
 await writeFile(
@@ -41,7 +45,10 @@ await writeFile(
     JSON.stringify({
         routes: [
             ...headerRoutes,
-            { dest: '/api', src: '^/(api/.*|badge\\.svg|feed\\.xml)$' },
+            {
+                dest: '/api',
+                src: `^(?:${SERVER_ROUTES.map(toPattern).join('|')})$`,
+            },
             { handle: 'filesystem' },
             { dest: '/index.html', src: '/(.*)' },
         ],
