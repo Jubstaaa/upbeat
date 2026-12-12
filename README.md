@@ -38,7 +38,7 @@ A Vite-built React page plus a small [Hono](https://hono.dev) API. On Cloudflare
 - **It feels alive.** A heartbeat runs across the summary card and every row. It speeds up and turns red when something goes down, and flatlines on the service that is down.
 - **Your key stays on the server.** The browser only ever receives the numbers the page shows. UptimeRobot's read-only key can still list every monitor and your alert contacts, so upbeat never ships it to visitors.
 - **It runs on Cloudflare's free plan.** The page is static files served straight from Cloudflare's edge; only `/api/status`, the badge and the feed run code, and they answer from a one-minute edge cache in a millisecond or two.
-- **It is kind to rate limits.** About one UptimeRobot refresh a minute per server, however many people are watching, shared by the page, the badge and the feed.
+- **It is kind to rate limits.** About one UptimeRobot refresh a minute per server instance, however many people are watching, shared by the page, the badge and the feed. When UptimeRobot answers 429, upbeat keeps showing the last good data and waits for its `Retry-After` before asking again.
 - **Nothing to edit.** Configure everything with environment variables, group monitors by renaming them in UptimeRobot, and pull upstream updates without merge conflicts.
 
 - Security headers are defined once in [`src/server/security-headers.ts`](src/server/security-headers.ts); the servers apply them as middleware and the build generates `_headers` for static files. Framing is allowed so the page can be embedded, and badges send `Cross-Origin-Resource-Policy: cross-origin`.

@@ -11,11 +11,24 @@ const PAGE_SIZE = 50
 const TIMEOUT_MS = 10_000
 const DOWN_LOGS = '1'
 const RESPONSE_TIME_AVERAGE_MINUTES = 15
+const TOO_MANY_REQUESTS = 429
 
 export class UptimeRobotKeyError extends Error {
     constructor() {
         super('UptimeRobot rejected the API key')
         this.name = 'UptimeRobotKeyError'
+    }
+}
+
+export class UptimeRobotRateLimitError extends Error {
+    readonly retryAfterMs: number
+
+    constructor(retryAfterMs: number) {
+        super(
+            `UptimeRobot rate limit reached, retry in ${Math.ceil(retryAfterMs / 1_000)} s`
+        )
+        this.name = 'UptimeRobotRateLimitError'
+        this.retryAfterMs = retryAfterMs
     }
 }
 
@@ -69,6 +82,10 @@ async function fetchPage(
             ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)])
             : AbortSignal.timeout(TIMEOUT_MS),
     })
+    if (response.status === TOO_MANY_REQUESTS)
+        throw new UptimeRobotRateLimitError(
+            parseRetryAfter(response.headers.get('Retry-After'))
+        )
     if (!response.ok)
         throw new Error(`UptimeRobot responded with HTTP ${response.status}`)
     const parsed = pageSchema.safeParse(await response.json())
@@ -83,4 +100,12 @@ async function fetchPage(
     throw new Error(
         `UptimeRobot returned an error (${page.error?.type ?? 'unknown'})`
     )
+}
+
+function parseRetryAfter(header: null | string): number {
+    if (!header?.trim()) return 0
+    const seconds = Number(header)
+    if (Number.isFinite(seconds)) return Math.max(0, seconds * 1_000)
+    const date = Date.parse(header)
+    return Number.isNaN(date) ? 0 : Math.max(0, date - Date.now())
 }

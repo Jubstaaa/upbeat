@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { MonitorQuery, UptimeRobotMonitor } from './uptimerobot.schema'
 
-import { fetchMonitors, UptimeRobotKeyError } from './uptimerobot'
+import {
+    fetchMonitors,
+    UptimeRobotKeyError,
+    UptimeRobotRateLimitError,
+} from './uptimerobot'
 
 function asQuery(body: BodyInit | null | undefined): string {
     if (typeof body === 'string') return body
@@ -144,9 +148,33 @@ describe('fetchMonitors', () => {
     })
 
     it('fails on an HTTP error', async () => {
-        fetchMock.mockResolvedValueOnce(new Response('busy', { status: 429 }))
-        await expect(fetchMonitors(KEY, QUERY)).rejects.toThrow('HTTP 429')
+        fetchMock.mockResolvedValueOnce(new Response('down', { status: 502 }))
+        await expect(fetchMonitors(KEY, QUERY)).rejects.toThrow('HTTP 502')
     })
+
+    it.each([
+        ['seconds', '120', 120_000],
+        ['an HTTP date', new Date(Date.now() + 90_000).toUTCString(), 90_000],
+        ['nothing', null, 0],
+        ['an unreadable value', 'soon', 0],
+    ])(
+        'reports a rate limit with Retry-After as %s',
+        async (_label, retryAfter, expected) => {
+            fetchMock.mockResolvedValueOnce(
+                new Response('busy', {
+                    headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+                    status: 429,
+                })
+            )
+            const error = await fetchMonitors(KEY, QUERY).catch(
+                (reason: unknown) => reason
+            )
+            expect(error).toBeInstanceOf(UptimeRobotRateLimitError)
+            const { retryAfterMs } = error as UptimeRobotRateLimitError
+            expect(retryAfterMs).toBeLessThanOrEqual(expected)
+            expect(retryAfterMs).toBeGreaterThan(expected - 2_000)
+        }
+    )
 
     it('rejects a response that does not match the API shape', async () => {
         fetchMock.mockResolvedValueOnce(
