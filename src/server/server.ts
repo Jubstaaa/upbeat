@@ -41,8 +41,6 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
 
     app.use(securityHeaders)
 
-    // Liveness for the container health check: answers from the server without
-    // calling UptimeRobot, so a frequent probe costs no API quota.
     app.get('/up', c => c.text('OK', 200, { 'Cache-Control': 'no-store' }))
 
     if (typeof caches !== 'undefined') {
