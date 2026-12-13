@@ -63,6 +63,7 @@ describe('getOverallDetail', () => {
                 overall: 'degraded',
             })
         )
+
         expect(detail).toBe('1 of 2 services is down')
     })
 
@@ -88,6 +89,7 @@ describe('getOverallDetail', () => {
                 overall: 'maintenance',
             })
         )
+
         expect(detail).toBe('Database upgrade until Oct 14, 01:00 UTC')
     })
 })

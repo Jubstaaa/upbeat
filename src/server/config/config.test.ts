@@ -65,6 +65,7 @@ describe('readConfig', () => {
             SITE_LOGO: 'javascript:alert(1)',
             SITE_URL: 'status.example.com',
         })
+
         expect(config).toMatchObject({
             accentColor: null,
             demoTime: null,

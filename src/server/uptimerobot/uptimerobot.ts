@@ -38,10 +38,15 @@ export async function fetchMonitors(
     signal?: AbortSignal
 ): Promise<UptimeRobotMonitor[]> {
     const monitors: UptimeRobotMonitor[] = []
+
     for (let offset = 0; ; offset += PAGE_SIZE) {
         const page = await fetchPage(apiKey, query, offset, signal)
+
         monitors.push(...(page.monitors ?? []))
-        if (offset + PAGE_SIZE >= (page.pagination?.total ?? 0)) return monitors
+
+        if (offset + PAGE_SIZE >= (page.pagination?.total ?? 0)) {
+            return monitors
+        }
     }
 }
 
@@ -82,30 +87,52 @@ async function fetchPage(
             ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)])
             : AbortSignal.timeout(TIMEOUT_MS),
     })
-    if (response.status === TOO_MANY_REQUESTS)
+
+    if (response.status === TOO_MANY_REQUESTS) {
         throw new UptimeRobotRateLimitError(
             parseRetryAfter(response.headers.get('Retry-After'))
         )
-    if (!response.ok)
+    }
+
+    if (!response.ok) {
         throw new Error(`UptimeRobot responded with HTTP ${response.status}`)
+    }
+
     const parsed = pageSchema.safeParse(await response.json())
-    if (!parsed.success)
+
+    if (!parsed.success) {
         throw new Error('UptimeRobot returned an unexpected response', {
             cause: parsed.error,
         })
+    }
+
     const page = parsed.data
-    if (page.stat === 'ok' && page.monitors) return page
-    if (page.error?.parameter_name === 'api_key')
+
+    if (page.stat === 'ok' && page.monitors) {
+        return page
+    }
+
+    if (page.error?.parameter_name === 'api_key') {
         throw new UptimeRobotKeyError()
+    }
+
     throw new Error(
         `UptimeRobot returned an error (${page.error?.type ?? 'unknown'})`
     )
 }
 
 function parseRetryAfter(header: null | string): number {
-    if (!header?.trim()) return 0
+    if (!header?.trim()) {
+        return 0
+    }
+
     const seconds = Number(header)
-    if (Number.isFinite(seconds)) return Math.max(0, seconds * 1_000)
+
+    if (Number.isFinite(seconds)) {
+        return Math.max(0, seconds * 1_000)
+    }
+
     const date = Date.parse(header)
+
     return Number.isNaN(date) ? 0 : Math.max(0, date - Date.now())
 }

@@ -12,9 +12,18 @@ const WARN_BELOW = 100
 const DOWN_BELOW = 99
 
 export function dayTone(value: null | number): DayTone {
-    if (value === null) return 'none'
-    if (value >= WARN_BELOW) return 'up'
-    if (value >= DOWN_BELOW) return 'warn'
+    if (value === null) {
+        return 'none'
+    }
+
+    if (value >= WARN_BELOW) {
+        return 'up'
+    }
+
+    if (value >= DOWN_BELOW) {
+        return 'warn'
+    }
+
     return 'down'
 }
 
@@ -36,10 +45,16 @@ const UTC_DAY = new Intl.DateTimeFormat('en-US', {
 })
 
 export function formatAgo(seconds: number): string {
-    if (seconds < MINUTE) return 'just now'
-    for (const [unit, size] of AGO_UNITS)
-        if (seconds >= size)
+    if (seconds < MINUTE) {
+        return 'just now'
+    }
+
+    for (const [unit, size] of AGO_UNITS) {
+        if (seconds >= size) {
             return RELATIVE_TIME.format(-Math.floor(seconds / size), unit)
+        }
+    }
+
     return 'just now'
 }
 
@@ -50,6 +65,7 @@ export function formatDateTime(seconds: number): string {
             part.value,
         ])
     )
+
     return `${parts.month} ${parts.day}, ${parts.hour}:${parts.minute} UTC`
 }
 
@@ -58,14 +74,27 @@ export function formatDay(seconds: number): string {
 }
 
 export function formatDuration(seconds: number): string {
-    if (seconds < MINUTE) return 'less than a minute'
+    if (seconds < MINUTE) {
+        return 'less than a minute'
+    }
+
     const days = Math.floor(seconds / DAY)
     const hours = Math.floor((seconds % DAY) / HOUR)
     const minutes = Math.floor((seconds % HOUR) / MINUTE)
     const parts: string[] = []
-    if (days) parts.push(`${days}d`)
-    if (hours) parts.push(`${hours}h`)
-    if (minutes && !days) parts.push(`${minutes}m`)
+
+    if (days) {
+        parts.push(`${days}d`)
+    }
+
+    if (hours) {
+        parts.push(`${hours}h`)
+    }
+
+    if (minutes && !days) {
+        parts.push(`${minutes}m`)
+    }
+
     return parts.join(' ')
 }
 
@@ -76,8 +105,11 @@ export function formatIncidentTitle({
 }: Incident): string {
     const isOngoing = end === null
     const names = isOngoing ? ongoing : monitors
-    if (names.length > 1)
+
+    if (names.length > 1) {
         return `${names.length} services ${isOngoing ? 'are' : 'were'} down`
+    }
+
     return `${names[0]} ${isOngoing ? 'is' : 'was'} down`
 }
 
@@ -86,8 +118,15 @@ export function formatOutageDuration({ end, start }: Outage): string {
 }
 
 export function formatPercent(value: null | number): string {
-    if (value === null) return '—'
-    if (value >= 100) return '100%'
+    if (value === null) {
+        return '—'
+    }
+
+    if (value >= 100) {
+        return '100%'
+    }
+
     const hundredths = Math.floor(Math.round(value * 1_000_000) / 10_000)
+
     return `${(hundredths / 100).toFixed(2)}%`
 }

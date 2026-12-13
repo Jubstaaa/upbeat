@@ -49,10 +49,17 @@ export default function StatusPage() {
 
     usePageChrome(site, data)
 
-    if (isPending) return <StatusPageLoader />
-    if (response?.result.kind === 'setup') return <SetupScreen />
-    if (!site || !data)
+    if (isPending) {
+        return <StatusPageLoader />
+    }
+
+    if (response?.result.kind === 'setup') {
+        return <SetupScreen />
+    }
+
+    if (!site || !data) {
         return <ErrorScreen isRetrying={isFetching} onRetry={handleRetry} />
+    }
 
     return (
         <main className="mx-auto max-w-3xl px-4 pt-14 pb-10 max-sm:pt-8">
@@ -67,11 +74,11 @@ export default function StatusPage() {
             {hasMonitors ? (
                 data.groups.map(group => (
                     <MonitorGroup
+                        key={group.name ?? ''}
                         dayStarts={data.dayStarts}
                         group={group}
-                        key={group.name ?? ''}
-                        onToggle={handleToggle}
                         openId={openId}
+                        onToggle={handleToggle}
                     />
                 ))
             ) : (

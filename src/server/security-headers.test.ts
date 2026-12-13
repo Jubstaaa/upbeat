@@ -22,6 +22,7 @@ describe('reportingOrigins', () => {
 describe('getHeaderRules', () => {
     it('puts the hardening headers on every path under canonical names', async () => {
         const [all] = await getHeaderRules()
+
         expect(all?.path).toBe('/*')
         expect(all?.headers['Content-Security-Policy']).toContain(
             "default-src 'self'"
@@ -36,6 +37,7 @@ describe('getHeaderRules', () => {
 
     it('caches built assets forever', async () => {
         const rules = await getHeaderRules()
+
         expect(rules.find(rule => rule.path === '/assets/*')?.headers).toEqual({
             'Cache-Control': ASSET_CACHE_CONTROL,
         })

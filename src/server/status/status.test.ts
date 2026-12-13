@@ -27,6 +27,7 @@ function setup(load: (signal: AbortSignal) => Promise<UptimeRobotMonitor[]>) {
         load(signal)
     )
     const source = createStatusSource({ clock: () => now, fetchMonitors })
+
     return {
         advance: (ms: number) => {
             now += ms
@@ -47,6 +48,7 @@ describe('createStatusSource', () => {
             monitor(),
         ])
         const first = await source()
+
         advance(59_000)
         await source()
         expect(fetchMonitors).toHaveBeenCalledTimes(1)
@@ -62,6 +64,7 @@ describe('createStatusSource', () => {
     it('shares one request between concurrent callers', async () => {
         const { fetchMonitors, source } = setup(async () => [monitor()])
         const [a, b] = await Promise.all([source(), source()])
+
         expect(fetchMonitors).toHaveBeenCalledTimes(1)
         expect(a).toBe(b)
     })
@@ -77,6 +80,7 @@ describe('createStatusSource', () => {
         const { advance, source } = setup(() =>
             (responses.shift() ?? responses[0]!)()
         )
+
         await source()
         advance(61_000)
         expect(await source()).toMatchObject({
@@ -93,6 +97,7 @@ describe('createStatusSource', () => {
         const { advance, fetchMonitors, source } = setup(async () => {
             throw new Error('down')
         })
+
         expect(await source()).toEqual({ kind: 'error' })
         advance(2_000)
         await source()
@@ -107,9 +112,11 @@ describe('createStatusSource', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
         vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => {
             const controller = new AbortController()
+
             setTimeout(() => {
                 controller.abort()
             }, ms)
+
             return controller.signal
         })
         const responses = [
@@ -125,6 +132,7 @@ describe('createStatusSource', () => {
             (responses.shift() ?? responses[0]!)(signal)
         )
         const hung = source()
+
         await vi.advanceTimersByTimeAsync(15_001)
         expect(await hung).toEqual({ kind: 'error' })
         advance(6_000)
@@ -136,6 +144,7 @@ describe('createStatusSource', () => {
         const { source } = setup(async () => {
             throw new UptimeRobotKeyError()
         })
+
         expect(await source()).toEqual({ kind: 'setup' })
     })
 
@@ -143,9 +152,13 @@ describe('createStatusSource', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
         let healthy = true
         const { advance, fetchMonitors, source } = setup(async () => {
-            if (healthy) return [monitor()]
+            if (healthy) {
+                return [monitor()]
+            }
+
             throw new Error('down')
         })
+
         await source()
         healthy = false
         advance(61_000)
@@ -164,9 +177,13 @@ describe('createStatusSource', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
         let limited = false
         const { advance, fetchMonitors, source } = setup(async () => {
-            if (limited) throw new UptimeRobotRateLimitError(300_000)
+            if (limited) {
+                throw new UptimeRobotRateLimitError(300_000)
+            }
+
             return [monitor()]
         })
+
         await source()
         limited = true
         advance(61_000)
@@ -188,6 +205,7 @@ describe('createStatusSource', () => {
         const { advance, fetchMonitors, source } = setup(async () => {
             throw new UptimeRobotRateLimitError(1_000)
         })
+
         expect(await source()).toEqual({ kind: 'error' })
         advance(59_000)
         await source()

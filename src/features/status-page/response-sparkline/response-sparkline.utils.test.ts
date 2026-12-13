@@ -23,6 +23,7 @@ describe('buildSparkline', () => {
         const coords = coordinates(
             buildSparkline(points([100, 400, 250]), 100, 20)
         )
+
         expect(coords[0]![0]!).toBe(0)
         expect(coords.at(-1)?.[0]).toBe(100)
         expect(coords.every(([, y]) => y! >= 0 && y! <= 20)).toBe(true)
@@ -33,6 +34,7 @@ describe('buildSparkline', () => {
         const coords = coordinates(
             buildSparkline(points([200, 200, 200]), 100, 20)
         )
+
         expect(coords.every(([, y]) => y === 10)).toBe(true)
     })
 })

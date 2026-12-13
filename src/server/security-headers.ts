@@ -9,7 +9,10 @@ export interface HeaderRule {
 export const ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
 export function reportingOrigins(dsn: string | undefined): string[] {
-    if (!dsn) return []
+    if (!dsn) {
+        return []
+    }
+
     try {
         return [new URL(dsn).origin]
     } catch {
@@ -61,6 +64,7 @@ const canonicalName = (name: string): string =>
 export async function getHeaderRules(): Promise<HeaderRule[]> {
     const probe = new Hono().use(securityHeaders).get('*', c => c.body(null))
     const response = await probe.request('/')
+
     return [
         {
             headers: Object.fromEntries(

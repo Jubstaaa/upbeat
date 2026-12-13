@@ -54,7 +54,9 @@ const STATES: Record<number, MonitorState> = {
 export function buildQuery(now: number): MonitorQuery {
     const dayStarts = getDayStarts(now)
     const ranges = dayStarts.map(start => `${start}_${start + DAY_SECONDS}`)
+
     ranges.push(`${dayStarts[0]}_${now}`)
+
     return {
         logsStart: dayStarts[0],
         now,
@@ -83,8 +85,10 @@ export function getOverall(
 
 export function mergeIncidents(entries: IncidentEntry[]): Incident[] {
     const incidents: Incident[] = []
+
     for (const entry of [...entries].sort((a, b) => a.start - b.start)) {
         const last = incidents.at(-1)
+
         if (
             last &&
             (last.end === null ||
@@ -94,9 +98,14 @@ export function mergeIncidents(entries: IncidentEntry[]): Incident[] {
                 last.end === null || entry.end === null
                     ? null
                     : Math.max(last.end, entry.end)
-            if (!last.monitors.includes(entry.monitor))
+
+            if (!last.monitors.includes(entry.monitor)) {
                 last.monitors.push(entry.monitor)
-            if (entry.end === null) last.ongoing.push(entry.monitor)
+            }
+
+            if (entry.end === null) {
+                last.ongoing.push(entry.monitor)
+            }
         } else {
             incidents.push({
                 end: entry.end,
@@ -106,14 +115,18 @@ export function mergeIncidents(entries: IncidentEntry[]): Incident[] {
             })
         }
     }
+
     return incidents.reverse().slice(0, MAX_INCIDENTS)
 }
 
 export function parseName(friendlyName: string): ParsedName {
     const [group = '', ...rest] = friendlyName.split(GROUP_SEPARATOR)
     const name = rest.join(' / ').trim()
-    if (!group.trim() || !name)
+
+    if (!group.trim() || !name) {
         return { group: null, name: friendlyName.trim() }
+    }
+
     return { group: group.trim(), name }
 }
 
@@ -156,9 +169,18 @@ export function toStatusData(
 }
 
 function compareGroups(a: null | string, b: null | string): number {
-    if (a === b) return 0
-    if (a === null) return -1
-    if (b === null) return 1
+    if (a === b) {
+        return 0
+    }
+
+    if (a === null) {
+        return -1
+    }
+
+    if (b === null) {
+        return 1
+    }
+
     return a.localeCompare(b)
 }
 
@@ -167,17 +189,27 @@ function groupMonitors(
     monitors: MonitorStatus[]
 ): MonitorGroup[] {
     const groups: MonitorGroup[] = []
+
     parsed.forEach((entry, index) => {
         const base = monitors[index]
-        if (!base) return
+
+        if (!base) {
+            return
+        }
+
         const monitor = {
             ...base,
             outages: base.outages.slice(0, MAX_OUTAGES),
         }
         const last = groups.at(-1)
-        if (last?.name === entry.group) last.monitors.push(monitor)
-        else groups.push({ monitors: [monitor], name: entry.group })
+
+        if (last?.name === entry.group) {
+            last.monitors.push(monitor)
+        } else {
+            groups.push({ monitors: [monitor], name: entry.group })
+        }
     })
+
     return groups
 }
 
@@ -186,6 +218,7 @@ function parseMaintenance(
     now: number
 ): MaintenanceWindow[] {
     const windows = new Map<number, MaintenanceWindow>()
+
     for (const entry of monitors.flatMap(monitor => monitor.mwindows ?? [])) {
         const start = Number(entry.start_time)
         const end = start + entry.duration * 60
@@ -193,13 +226,18 @@ function parseMaintenance(
             entry.type === ONE_TIME_WINDOW &&
             entry.status === ACTIVE_WINDOW &&
             Number.isFinite(start)
-        if (!isUsable || end <= now) continue
+
+        if (!isUsable || end <= now) {
+            continue
+        }
+
         windows.set(entry.id, {
             end,
             name: entry.friendly_name?.trim() || 'Scheduled maintenance',
             start,
         })
     }
+
     return [...windows.values()].sort((a, b) => a.start - b.start)
 }
 
@@ -229,6 +267,7 @@ function parseUptime(
         .map(value => (value === '' ? Number.NaN : Number(value)))
     const isComplete =
         ratios.length === HISTORY_DAYS + 1 && ratios.every(Number.isFinite)
+
     return {
         days: dayStarts.map((start, index) =>
             !isComplete || start + DAY_SECONDS <= monitor.create_datetime
@@ -256,6 +295,7 @@ function toMonitorStatus(
 ): MonitorStatus {
     const state = STATES[monitor.status] ?? 'pending'
     const average = Number(monitor.average_response_time)
+
     return {
         averageResponseTime: average > 0 ? Math.round(average) : null,
         id,
@@ -272,11 +312,17 @@ function toMonitorStatus(
 function uniqueIds(monitors: UptimeRobotMonitor[], names: string[]): string[] {
     const slugs = names.map(slugify)
     const oldest = new Map<string, number>()
+
     slugs.forEach((slug, index) => {
         const id = monitors[index]?.id
-        if (id === undefined) return
+
+        if (id === undefined) {
+            return
+        }
+
         oldest.set(slug, Math.min(oldest.get(slug) ?? id, id))
     })
+
     return slugs.map((slug, index) => {
         const id = monitors[index]?.id
 

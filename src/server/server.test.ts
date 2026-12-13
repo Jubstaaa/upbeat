@@ -44,6 +44,7 @@ describe('GET /up', () => {
             getConfig: () => CONFIG,
             getStatus,
         }).request('/up')
+
         expect(response.status).toBe(200)
         expect(await response.text()).toBe('OK')
         expect(getStatus).not.toHaveBeenCalled()
@@ -53,12 +54,14 @@ describe('GET /up', () => {
 describe('GET /api/status', () => {
     it('returns the data and the public site settings', async () => {
         const response = await app(ok).request('/api/status')
+
         expect(response.status).toBe(200)
         expect(response.headers.get('cache-control')).toContain('max-age=60')
         const body = (await response.json()) as {
             result: { data: { groups: unknown[] }; kind: string }
             site: unknown
         }
+
         expect(body.result.kind).toBe('ok')
         expect(body.result.data.groups).toHaveLength(3)
         expect(body.site).toEqual({
@@ -71,17 +74,20 @@ describe('GET /api/status', () => {
 
     it('never sends the API key', async () => {
         const text = await (await app(ok).request('/api/status')).text()
+
         expect(text).not.toContain('ur-secret-key')
     })
 
     it('reports setup and errors without caching them', async () => {
         const setup = await app({ kind: 'setup' }).request('/api/status')
+
         expect(setup.status).toBe(503)
         expect(((await setup.json()) as { result: unknown }).result).toEqual({
             kind: 'setup',
         })
         expect(setup.headers.get('cache-control')).toBe('no-store')
         const failed = await app(new Error('boom')).request('/api/status')
+
         expect(failed.status).toBe(503)
         expect(((await failed.json()) as { result: unknown }).result).toEqual({
             kind: 'error',
@@ -92,6 +98,7 @@ describe('GET /api/status', () => {
 describe('GET /badge.svg', () => {
     it('renders the overall badge', async () => {
         const response = await app(ok).request('/badge.svg')
+
         expect(response.headers.get('content-type')).toContain('image/svg+xml')
         expect(await response.text()).toContain('operational')
     })
@@ -112,6 +119,7 @@ describe('GET /badge.svg', () => {
             const response = await app(ok).request(
                 `/badge.svg?monitor=${encodeURIComponent(monitor)}`
             )
+
             expect(response.status).toBe(400)
         }
     })
@@ -122,6 +130,7 @@ describe('GET /feed.xml', () => {
         const fromOrigin = await app(ok).request(
             'https://status.example.com/feed.xml'
         )
+
         expect(fromOrigin.headers.get('content-type')).toContain(
             'application/atom+xml'
         )
@@ -132,6 +141,7 @@ describe('GET /feed.xml', () => {
             ...CONFIG,
             url: 'https://status.acme.dev',
         }).request('http://localhost/feed.xml')
+
         expect(await fromConfig.text()).toContain(
             'https://status.acme.dev/feed.xml'
         )
@@ -139,6 +149,7 @@ describe('GET /feed.xml', () => {
 
     it('still answers when the status fails', async () => {
         const response = await app(new Error('boom')).request('/feed.xml')
+
         expect(response.status).toBe(200)
         expect(await response.text()).not.toContain('<entry>')
     })
@@ -147,6 +158,7 @@ describe('GET /feed.xml', () => {
 describe('errors', () => {
     it('logs an unexpected status failure instead of hiding it', async () => {
         const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+
         await app(new Error('boom')).request('/api/status')
         expect(log).toHaveBeenCalledWith(expect.stringContaining('boom'))
         log.mockRestore()
@@ -162,6 +174,7 @@ describe('edge cache', () => {
         const match = vi.fn<(key: string) => Promise<undefined>>(
             async () => undefined
         )
+
         vi.stubGlobal('caches', {
             open: async () => ({ match, put: async () => {} }),
         })
@@ -172,6 +185,7 @@ describe('edge cache', () => {
             waitUntil: () => {},
         }
         const keys: string[] = []
+
         for (const path of [
             '/api/status',
             '/api/status?x=1',
@@ -186,6 +200,7 @@ describe('edge cache', () => {
             await cached.request(path, undefined, undefined, executionCtx)
             keys.push(match.mock.calls[0]?.[0] ?? '')
         }
+
         const [
             status,
             statusJunk,
@@ -196,6 +211,7 @@ describe('edge cache', () => {
             all,
             allJunk,
         ] = keys
+
         expect(statusJunk).toBe(status)
         expect(feedJunk).toBe(feed)
         expect(badgeJunk).toBe(badge)
@@ -230,15 +246,18 @@ describe('security headers', () => {
     it('sends the same headers from every API route', async () => {
         for (const route of ['/api/status', '/badge.svg', '/feed.xml']) {
             const response = await app(ok).request(route)
-            for (const [name, value] of staticHeaders)
+
+            for (const [name, value] of staticHeaders) {
                 expect(response.headers.get(name), `${route} ${name}`).toBe(
                     value
                 )
+            }
         }
     })
 
     it('allows Cloudflare Web Analytics, which Cloudflare injects', () => {
         const csp = staticHeaders.get('content-security-policy') ?? ''
+
         expect(csp).toMatch(
             /script-src [^;]*https:\/\/static\.cloudflareinsights\.com/
         )
@@ -249,6 +268,7 @@ describe('security headers', () => {
 
     it('lets other sites embed the badge', async () => {
         const response = await app(ok).request('/badge.svg')
+
         expect(response.headers.get('cross-origin-resource-policy')).toBe(
             'cross-origin'
         )

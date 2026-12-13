@@ -42,6 +42,7 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
             console.error(
                 `upbeat: could not build the status (${errorMessage(error)})`
             )
+
             return { kind: 'error' }
         })
 
@@ -71,6 +72,7 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
             site: { accentColor, description, logo, title },
         }
         const isOk = result.kind === 'ok'
+
         return c.json(body, isOk ? 200 : 503, {
             'Cache-Control': isOk ? CACHE_CONTROL : 'no-store',
         })
@@ -80,6 +82,7 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
         '/badge.svg',
         validator('query', (value, c) => {
             const parsed = badgeQuery.safeParse(value)
+
             return parsed.success
                 ? parsed.data
                 : c.text('Invalid monitor id', 400)
@@ -89,6 +92,7 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
             const svg = renderBadge(
                 getBadgeContent(await loadStatus(), monitor ?? null)
             )
+
             return c.body(svg, 200, {
                 'Cache-Control': CACHE_CONTROL,
                 'Content-Type': 'image/svg+xml; charset=utf-8',
@@ -105,6 +109,7 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
             siteUrl: config.url ?? new URL(c.req.url).origin,
             title: config.title,
         })
+
         return c.body(xml, 200, {
             'Cache-Control': CACHE_CONTROL,
             'Content-Type': 'application/atom+xml; charset=utf-8',
@@ -117,10 +122,16 @@ export function createApp({ getConfig, getStatus }: ServerDeps): Hono {
 function cacheKey(c: Context, params: readonly string[]): string {
     const url = new URL(c.req.url)
     const kept = new URLSearchParams()
+
     for (const name of params) {
         const value = url.searchParams.get(name)
-        if (value !== null) kept.set(name, value)
+
+        if (value !== null) {
+            kept.set(name, value)
+        }
     }
+
     url.search = kept.toString()
+
     return url.href
 }

@@ -40,5 +40,6 @@ export const sentryOptions = {
 
 function withoutServerName(event: ErrorEvent): ErrorEvent {
     delete event.server_name
+
     return event
 }

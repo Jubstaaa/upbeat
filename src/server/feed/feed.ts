@@ -50,6 +50,7 @@ export function renderFeed({ data, now, siteUrl, title }: FeedInput): string {
         title,
         updated: toDate(data?.updatedAt ?? now),
     })
+
     for (const entry of [...incidents, ...windows].sort(
         (a, b) => b.date.getTime() - a.date.getTime()
     )) {
@@ -61,6 +62,7 @@ export function renderFeed({ data, now, siteUrl, title }: FeedInput): string {
             title: entry.title,
         })
     }
+
     return feed.atom1()
 }
 

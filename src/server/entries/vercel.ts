@@ -10,6 +10,7 @@ import { getStatus } from '@/server/status/status'
 init({ ...sentryOptions, dsn: process.env.GLITCHTIP_DSN })
 
 const app = new Hono()
+
 app.use(sentry(app))
 app.route('/', createApp({ getConfig, getStatus }))
 

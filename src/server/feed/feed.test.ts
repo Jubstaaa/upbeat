@@ -16,6 +16,7 @@ describe('renderFeed', () => {
             siteUrl: 'https://status.example.com',
             title: 'Acme Status',
         })
+
         expect(xml).toMatch(/^<\?xml version="1.0" encoding="utf-8"\?>/)
         expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom">')
         expect(xml).toContain(
@@ -37,6 +38,7 @@ describe('renderFeed', () => {
         const updated = [
             ...xml.matchAll(/<entry>[\s\S]*?<updated>([^<]+)<\/updated>/g),
         ].map(match => match[1])
+
         expect(updated).toEqual([...updated].sort().reverse())
     })
 
@@ -47,6 +49,7 @@ describe('renderFeed', () => {
             siteUrl: 'https://s.example',
             title: 'R&D',
         })
+
         expect(xml).toContain('<title>R&amp;D</title>')
         expect(xml).not.toContain('<entry>')
         expect(xml).toContain(

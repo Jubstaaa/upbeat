@@ -11,6 +11,7 @@ interface Bindings {
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
+
 app.use(
     sentry(app, env => ({
         ...sentryOptions,

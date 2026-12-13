@@ -30,19 +30,20 @@ export default function MonitorRow({
     }, [monitor.id, onToggle])
 
     useEffect(() => {
-        if (isOpen)
+        if (isOpen) {
             rowRef.current?.scrollIntoView({
                 behavior: 'smooth',
                 block: 'nearest',
             })
+        }
     }, [isOpen])
 
     return (
-        <Collapsible asChild onOpenChange={handleToggle} open={isOpen}>
+        <Collapsible asChild open={isOpen} onOpenChange={handleToggle}>
             <li
+                ref={rowRef}
                 className="scroll-mt-4 px-5.5 py-4.5 not-first:border-t not-first:border-border max-sm:p-4"
-                id={monitor.id}
-                ref={rowRef}>
+                id={monitor.id}>
                 <CollapsibleTrigger className="mb-3 flex w-full items-center gap-2.5 text-left">
                     <MonitorRowPulse state={monitor.state} />
                     <span className="min-w-0 flex-1 truncate font-medium">

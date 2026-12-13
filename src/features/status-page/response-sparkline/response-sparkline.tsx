@@ -36,7 +36,9 @@ export default function ResponseSparkline({
     )
     const gradientId = `fill-${reactId.replaceAll(/[^\w-]/g, '')}`
 
-    if (!path) return null
+    if (!path) {
+        return null
+    }
 
     return (
         <svg

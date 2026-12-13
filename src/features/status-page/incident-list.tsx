@@ -25,8 +25,8 @@ export default function IncidentList({ incidents }: IncidentListProps) {
                 <ul>
                     {incidents.map(incident => (
                         <li
-                            className="flex gap-4 border-t border-border py-3.5 last:border-b max-sm:flex-col max-sm:gap-0.5"
-                            key={incident.start}>
+                            key={incident.start}
+                            className="flex gap-4 border-t border-border py-3.5 last:border-b max-sm:flex-col max-sm:gap-0.5">
                             <time
                                 className="w-32 flex-none text-sm text-muted-foreground"
                                 dateTime={new Date(

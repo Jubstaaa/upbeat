@@ -9,8 +9,13 @@ import {
 } from './uptimerobot'
 
 function asQuery(body: BodyInit | null | undefined): string {
-    if (typeof body === 'string') return body
-    if (body instanceof URLSearchParams) return body.toString()
+    if (typeof body === 'string') {
+        return body
+    }
+
+    if (body instanceof URLSearchParams) {
+        return body.toString()
+    }
 
     return ''
 }
@@ -62,8 +67,10 @@ describe('fetchMonitors', () => {
         )
         await expect(fetchMonitors(KEY, QUERY)).resolves.toEqual([monitor(1)])
         const [url, init] = fetchMock.mock.calls[0]!
+
         expect(url).toBe('https://api.uptimerobot.com/v2/getMonitors')
         const body = new URLSearchParams(asQuery(init?.body))
+
         expect(Object.fromEntries(body)).toMatchObject({
             api_key: KEY,
             custom_uptime_ranges: '100_150-150_200',
@@ -142,6 +149,7 @@ describe('fetchMonitors', () => {
         const error = await fetchMonitors(KEY, QUERY).catch(
             (reason: unknown) => reason
         )
+
         expect(error).toBeInstanceOf(Error)
         expect(error).not.toBeInstanceOf(UptimeRobotKeyError)
         expect(String(error)).not.toContain(KEY)
@@ -169,8 +177,10 @@ describe('fetchMonitors', () => {
             const error = await fetchMonitors(KEY, QUERY).catch(
                 (reason: unknown) => reason
             )
+
             expect(error).toBeInstanceOf(UptimeRobotRateLimitError)
             const { retryAfterMs } = error as UptimeRobotRateLimitError
+
             expect(retryAfterMs).toBeLessThanOrEqual(expected)
             expect(retryAfterMs).toBeGreaterThan(expected - 2_000)
         }
@@ -192,7 +202,8 @@ describe('fetchMonitors', () => {
     it('stops paging when the caller aborts', async () => {
         fetchMock.mockImplementation((_url, init) => {
             const signal = init!.signal!
-            if (fetchMock.mock.calls.length === 1)
+
+            if (fetchMock.mock.calls.length === 1) {
                 return Promise.resolve(
                     respond({
                         monitors: [monitor(1)],
@@ -200,6 +211,8 @@ describe('fetchMonitors', () => {
                         stat: 'ok',
                     })
                 )
+            }
+
             return new Promise<Response>((_resolve, reject) => {
                 signal.addEventListener('abort', () => {
                     reject(new Error('aborted'))
@@ -209,6 +222,7 @@ describe('fetchMonitors', () => {
         const controller = new AbortController()
         const result = fetchMonitors(KEY, QUERY, controller.signal)
         const settled = expect(result).rejects.toBeDefined()
+
         await vi.waitFor(() => {
             expect(fetchMock).toHaveBeenCalledTimes(2)
         })

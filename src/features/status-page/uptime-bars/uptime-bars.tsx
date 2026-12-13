@@ -53,35 +53,35 @@ export default function UptimeBars({ days, dayStarts, name }: UptimeBarsProps) {
     return (
         <div>
             <div
+                ref={barsRef}
                 aria-label={`${name}, daily uptime for the last 90 days`}
                 className="relative grid h-7.5 animate-reveal grid-cols-[repeat(90,minmax(0,1fr))] gap-0.5 max-sm:grid-cols-[repeat(30,minmax(0,1fr))] max-sm:gap-1"
+                role="img"
                 onPointerDown={handlePress}
                 onPointerLeave={handleLeave}
-                onPointerMove={handleHover}
-                ref={barsRef}
-                role="img">
+                onPointerMove={handleHover}>
                 {days.map((value, index) => (
                     <span
+                        key={index}
                         className={cn(
                             'rounded-xs transition-opacity hover:opacity-60',
                             TONES[dayTone(value)],
                             index < days.length - MOBILE_DAYS && 'max-sm:hidden'
                         )}
                         data-index={index}
-                        key={index}
                     />
                 ))}
                 {active?.isTouch && (
                     <Popover
                         key={active.index}
-                        onOpenChange={handleOpenChange}
-                        open>
+                        open
+                        onOpenChange={handleOpenChange}>
                         <PopoverAnchor asChild>{anchor}</PopoverAnchor>
                         <PopoverContent
                             className="w-fit border-0 bg-foreground px-3 py-1.5 text-xs text-background"
+                            side="top"
                             onOpenAutoFocus={handleOpenAutoFocus}
-                            onPointerDownOutside={handlePointerDownOutside}
-                            side="top">
+                            onPointerDownOutside={handlePointerDownOutside}>
                             {day}
                         </PopoverContent>
                     </Popover>

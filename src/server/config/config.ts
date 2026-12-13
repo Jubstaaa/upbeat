@@ -43,10 +43,19 @@ function readValid(
     schema: z.ZodType<string>
 ): null | string {
     const text = readText(value)
-    if (!text) return null
+
+    if (!text) {
+        return null
+    }
+
     const result = schema.safeParse(text)
-    if (result.success) return result.data
+
+    if (result.success) {
+        return result.data
+    }
+
     console.error(`upbeat: ${name} is not valid and was ignored`)
+
     return null
 }
 
@@ -54,5 +63,6 @@ let config: SiteConfig | undefined
 
 export function getConfig(): SiteConfig {
     config ??= readConfig(process.env)
+
     return config
 }

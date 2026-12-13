@@ -17,8 +17,8 @@ export default function ErrorScreen({ isRetrying, onRetry }: ErrorScreenProps) {
             <Button
                 className="mt-6"
                 disabled={isRetrying}
-                onClick={onRetry}
-                variant="outline">
+                variant="outline"
+                onClick={onRetry}>
                 {isRetrying ? 'Trying…' : 'Try again'}
             </Button>
         </main>
