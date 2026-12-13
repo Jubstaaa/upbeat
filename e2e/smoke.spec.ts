@@ -175,3 +175,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(violations.map(violation => violation.id)).toEqual([])
     })
 }
+
+test('answers an unknown path with 404', async ({ request }) => {
+    const response = await request.get('/does-not-exist')
+
+    expect(response.status()).toBe(404)
+})

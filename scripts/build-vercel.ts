@@ -52,7 +52,7 @@ await writeFile(
                 src: `^(?:${SERVER_ROUTES.map(toPattern).join('|')})$`,
             },
             { handle: 'filesystem' },
-            { dest: '/index.html', src: '/(.*)' },
+            { dest: '/404.html', src: '/.*', status: 404 },
         ],
         version: 3,
     })
