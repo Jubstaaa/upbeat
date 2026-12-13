@@ -7,6 +7,9 @@ import { defineConfig } from 'vite'
 import { headersFile } from './scripts/headers-plugin'
 
 export default defineConfig({
+    build: {
+        sourcemap: true,
+    },
     plugins: [react(), tailwindcss(), cloudflare(), headersFile()],
     resolve: {
         alias: {
