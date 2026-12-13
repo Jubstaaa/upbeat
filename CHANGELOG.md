@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.3](https://github.com/Jubstaaa/upbeat/compare/v1.2.2...v1.2.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* publish browser source maps and tag Worker errors with the deployed version ([#137](https://github.com/Jubstaaa/upbeat/issues/137)) ([3cd9bcd](https://github.com/Jubstaaa/upbeat/commit/3cd9bcdd3fda5e4460ecb5c2035ea77c84a57e1e))
+* tag browser errors with the same release as the Worker ([#139](https://github.com/Jubstaaa/upbeat/issues/139)) ([f60d756](https://github.com/Jubstaaa/upbeat/commit/f60d75624c84a90c0d688b7d5dbe97e85fcf8e86))
+
 ## [1.2.2](https://github.com/Jubstaaa/upbeat/compare/v1.2.1...v1.2.2) (2026-12-13)
 
 
