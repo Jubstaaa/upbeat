@@ -16,6 +16,9 @@ app.use(
     sentry(app, env => ({
         ...sentryOptions,
         dsn: env.GLITCHTIP_DSN,
+        ...(import.meta.env.VITE_RELEASE_ID
+            ? { release: import.meta.env.VITE_RELEASE_ID }
+            : {}),
     }))
 )
 app.route('/', createApp({ getConfig, getStatus }))

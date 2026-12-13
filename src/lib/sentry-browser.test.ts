@@ -16,4 +16,13 @@ describe('initSentry', () => {
             dsn: 'https://key@o1.ingest.de.sentry.io/1',
         })
     })
+
+    it('tags events with the release when the build passes one', () => {
+        initSentry('https://key@o1.ingest.de.sentry.io/1', 'abc123')
+        expect(sentry.init).toHaveBeenLastCalledWith({
+            ...sentryOptions,
+            dsn: 'https://key@o1.ingest.de.sentry.io/1',
+            release: 'abc123',
+        })
+    })
 })

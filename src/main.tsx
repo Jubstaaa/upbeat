@@ -12,7 +12,7 @@ const sentryDsn = import.meta.env.VITE_GLITCHTIP_DSN
 
 if (sentryDsn) {
     void import('@/lib/sentry-browser').then(({ initSentry }) => {
-        initSentry(sentryDsn)
+        initSentry(sentryDsn, import.meta.env.VITE_RELEASE_ID)
     })
 }
 

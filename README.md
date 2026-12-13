@@ -62,18 +62,19 @@ The local Worker reads `.dev.vars` (see `.dev.vars.example`); `bun run start` an
 
 ### Environment
 
-| Variable              | Required         | Default                   | What it does                                      |
-| --------------------- | ---------------- | ------------------------- | ------------------------------------------------- |
-| `UPTIMEROBOT_API_KEY` | yes, unless demo |                           | Read-only UptimeRobot API key                     |
-| `SITE_TITLE`          | no               | `Status`                  | Page title and header                             |
-| `SITE_DESCRIPTION`    | no               | `Live status and uptime.` | Meta description                                  |
-| `SITE_LOGO`           | no               |                           | Logo URL (`https://…` or a path like `/logo.png`) |
-| `SITE_URL`            | no               | the request's origin      | Absolute links in the feed                        |
-| `ACCENT_COLOR`        | no               | the theme's green         | Hex colour for "up", e.g. `#6366f1`               |
-| `DEMO`                | no               | `false`                   | Serve sample data without a key                   |
-| `DEMO_TIME`           | no               | the current time          | Fixed ISO 8601 time for the sample data           |
-| `GLITCHTIP_DSN`       | no               |                           | Report server errors                              |
-| `VITE_GLITCHTIP_DSN`  | no               |                           | Report browser errors; set at build time          |
+| Variable              | Required         | Default                   | What it does                                            |
+| --------------------- | ---------------- | ------------------------- | ------------------------------------------------------- |
+| `UPTIMEROBOT_API_KEY` | yes, unless demo |                           | Read-only UptimeRobot API key                           |
+| `SITE_TITLE`          | no               | `Status`                  | Page title and header                                   |
+| `SITE_DESCRIPTION`    | no               | `Live status and uptime.` | Meta description                                        |
+| `SITE_LOGO`           | no               |                           | Logo URL (`https://…` or a path like `/logo.png`)       |
+| `SITE_URL`            | no               | the request's origin      | Absolute links in the feed                              |
+| `ACCENT_COLOR`        | no               | the theme's green         | Hex colour for "up", e.g. `#6366f1`                     |
+| `DEMO`                | no               | `false`                   | Serve sample data without a key                         |
+| `DEMO_TIME`           | no               | the current time          | Fixed ISO 8601 time for the sample data                 |
+| `GLITCHTIP_DSN`       | no               |                           | Report server errors                                    |
+| `VITE_GLITCHTIP_DSN`  | no               |                           | Report browser errors; set at build time                |
+| `VITE_RELEASE_ID`     | no               |                           | Release of browser and Worker errors; set at build time |
 
 Invalid values are ignored with a log line, never a crash. The two DSNs take any Sentry-compatible DSN, such as Sentry's or a self-hosted [GlitchTip](https://glitchtip.com)'s: without them nothing is reported and the browser bundle has no error SDK. Reports leave out request details, user data and breadcrumbs (`src/lib/sentry.ts`); the build adds the DSN's origin to the Content Security Policy. Set `SITE_URL` when upbeat runs behind a proxy, so feed links use your public address.
 
