@@ -32,6 +32,7 @@ jobs:
             node-version-file: .node-version
             env: |
                 VITE_GLITCHTIP_DSN=${{ vars.VITE_GLITCHTIP_DSN }}
+                VITE_RELEASE_ID=${{ github.sha }}
         secrets:
             CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
             CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
