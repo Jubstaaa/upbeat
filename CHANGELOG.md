@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.4](https://github.com/Jubstaaa/upbeat/compare/v1.2.3...v1.2.4) (2026-12-13)
+
+
+### Bug Fixes
+
+* answer unknown paths with 404 instead of the status page ([#143](https://github.com/Jubstaaa/upbeat/issues/143)) ([15a4294](https://github.com/Jubstaaa/upbeat/commit/15a42948cf4d3fae9edfd3a3313e1190bab9b24d))
+
 ## [1.2.3](https://github.com/Jubstaaa/upbeat/compare/v1.2.2...v1.2.3) (2026-12-13)
 
 
