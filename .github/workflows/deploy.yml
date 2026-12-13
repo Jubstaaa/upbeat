@@ -22,7 +22,7 @@ jobs:
     deploy:
         needs: ci
         if: ${{ !cancelled() }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-deploy.yml@195bea6c8bc6b7eb279165226ba4d474fb9a83e9 # v8.0.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-deploy.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
         permissions:
             contents: read
             issues: write
@@ -41,7 +41,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@195bea6c8bc6b7eb279165226ba4d474fb9a83e9 # v8.0.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
         with:
             base-urls: https://status.webgooh.tech
             wait-for-url: 60
