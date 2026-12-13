@@ -15,7 +15,7 @@ jobs:
             contents: write
             pull-requests: write
         steps:
-            - uses: Jubstaaa/deploy-actions/release-please@e5963ff3911168bec6cac1e7734a4e5e5279c1fa # v7.1.2
+            - uses: Jubstaaa/deploy-actions/release-please@195bea6c8bc6b7eb279165226ba4d474fb9a83e9 # v8.0.1
               with:
                   client-id: ${{ vars.APP_CLIENT_ID }}
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
