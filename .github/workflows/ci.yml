@@ -120,7 +120,7 @@ jobs:
 
     deploy-smoke:
         needs: deploy
-        if: ${{ needs.deploy.result == 'success' }}
+        if: ${{ !cancelled() && needs.deploy.result == 'success' }}
         permissions:
             contents: read
         uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
@@ -130,7 +130,7 @@ jobs:
 
     release:
         needs: check
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ !cancelled() && github.event_name == 'push' && needs.check.result == 'success' }}
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
