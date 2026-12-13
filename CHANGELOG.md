@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.2](https://github.com/Jubstaaa/upbeat/compare/v1.2.1...v1.2.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* back off when UptimeRobot rate-limits the status refresh ([#123](https://github.com/Jubstaaa/upbeat/issues/123)) ([e660ce0](https://github.com/Jubstaaa/upbeat/commit/e660ce00ac7a98087f120090a63904e4f7d7b016))
+* **deps:** update dependency @jubstaa/glitchtip to ^1.1.0 ([#120](https://github.com/Jubstaaa/upbeat/issues/120)) ([3c8c9f2](https://github.com/Jubstaaa/upbeat/commit/3c8c9f263256948da6a7c915cb42fbaaa25c3911))
+* **deps:** update dependency @jubstaa/glitchtip to ^1.1.2 ([#129](https://github.com/Jubstaaa/upbeat/issues/129)) ([8693b17](https://github.com/Jubstaaa/upbeat/commit/8693b17b45cd6131a64f1f4992de4fa3ae6a5c0d))
+* inline the Sentry privacy options and drop @jubstaa/glitchtip ([#134](https://github.com/Jubstaaa/upbeat/issues/134)) ([1c1437b](https://github.com/Jubstaaa/upbeat/commit/1c1437b613e334fca5bc799a1f4e004d39a806e2))
+* keep random query strings from bypassing the edge cache ([#124](https://github.com/Jubstaaa/upbeat/issues/124)) ([6e22385](https://github.com/Jubstaaa/upbeat/commit/6e22385a49414c31d1d8004c7aa90c1a8b901bbc))
+* serve /up from the server on Cloudflare and Vercel ([#125](https://github.com/Jubstaaa/upbeat/issues/125)) ([347be5f](https://github.com/Jubstaaa/upbeat/commit/347be5fff0c0a7da04f3517514391fd00e23713a))
+
 ## [1.2.1](https://github.com/Jubstaaa/upbeat/compare/v1.2.0...v1.2.1) (2026-12-11)
 
 
