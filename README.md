@@ -52,7 +52,7 @@ echo 'DEMO=true' > .dev.vars
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container and runs `vite` with the Cloudflare plugin on http://localhost:5173; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook hooks of [configs](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged files before each commit, and `typecheck` before each push. If the hooks are missing, write them with `docker compose run --rm dev bunx lefthook install`. Run all checks (format, lint, typecheck, test, knip, jscpd, depcruise and build) by hand with:
+This installs the dependencies inside the container and runs `vite` with the Cloudflare plugin on http://localhost:5173; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook hooks of [configs](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged files before each commit, and `verify`, `audit` and alint before each push. If the hooks are missing, write them with `docker compose run --rm dev bunx lefthook install`. Run all checks (format, lint, typecheck, test, knip, jscpd, depcruise and build) by hand with:
 
 ```sh
 docker compose run --rm dev bun run verify
@@ -124,7 +124,7 @@ Subscribe to `https://status.example.com/feed.xml` in any feed reader to hear ab
 docker compose run --rm dev bun run verify
 ```
 
-The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request, together with a shared smoke test of the demo server on the same five devices.
+The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request, together with a shared smoke test of the demo server in Desktop Chrome and on an iPhone 15.
 
 ## Deployment
 
@@ -160,7 +160,7 @@ Images are published for `linux/amd64` and `linux/arm64`. Tags follow the releas
 
 ### This repository's own releases
 
-release-please opens the release pull request; its tag runs `release.yml`, which checks, builds and pushes the multi-arch Docker image and publishes the GitHub release. A push to `main` that changes the app runs `deploy.yml`: it runs CI on that commit, then the `cloudflare-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions) builds and deploys the live demo in the `Production` environment. After a successful deploy, the shared Playwright smoke test checks the live demo on five devices (Desktop Chrome, Firefox and Safari, Pixel 7, iPhone 15). `rollback.yml` serves a previous Worker version on demand.
+Every push to `main` runs `ci.yml`; once its `check` passed, the `release` job runs release-please, which opens the release pull request, and, when the push changed the app, the `deploy` job runs the `cloudflare-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), which builds and deploys the live demo in the `Production` environment. The tag of a merged release pull request runs `release.yml`, which builds and pushes the multi-arch Docker image and publishes the GitHub release. After a deploy, the shared Playwright smoke test checks the live demo in Desktop Chrome and on an iPhone 15, and fails when `/api/status` does not answer 200. `rollback.yml` serves a previous Worker version on demand.
 
 ## License
 
