@@ -42,17 +42,21 @@ export function createStatusSource({
     const cache = new LRUCache<string, StatusResult>({
         fetchMethod: async (_key, _stale, { options }) => {
             const now = Math.floor(clock() / 1_000)
+
             try {
                 lastGood = toStatusData(
                     await load(buildQuery(now), AbortSignal.timeout(HUNG_MS)),
                     now
                 )
+
                 return { data: lastGood, kind: 'ok' }
             } catch (error) {
                 if (error instanceof UptimeRobotKeyError) {
                     options.ttl = RETRY_MS
+
                     return { kind: 'setup' }
                 }
+
                 console.error(
                     `upbeat: could not load UptimeRobot data (${errorMessage(error)})`
                 )
@@ -60,11 +64,14 @@ export function createStatusSource({
                     error instanceof UptimeRobotRateLimitError
                         ? Math.max(error.retryAfterMs, FRESH_MS)
                         : RETRY_MS
+
                 if (
                     lastGood &&
                     now - lastGood.updatedAt <= MAX_STALE_MS / 1_000
-                )
+                ) {
                     return { data: { ...lastGood, stale: true }, kind: 'ok' }
+                }
+
                 return { kind: 'error' }
             }
         },
@@ -81,16 +88,23 @@ let source: null | StatusSource = null
 
 export function getStatus(): Promise<StatusResult> {
     const { apiKey, demo, demoTime } = getConfig()
+
     if (demo) {
         const now = demoTime ?? Math.floor(Date.now() / 1_000)
+
         return Promise.resolve({
             data: toStatusData(createDemoMonitors(now), now),
             kind: 'ok',
         })
     }
-    if (!apiKey) return Promise.resolve({ kind: 'setup' })
+
+    if (!apiKey) {
+        return Promise.resolve({ kind: 'setup' })
+    }
+
     source ??= createStatusSource({
         fetchMonitors: (query, signal) => fetchMonitors(apiKey, query, signal),
     })
+
     return source()
 }

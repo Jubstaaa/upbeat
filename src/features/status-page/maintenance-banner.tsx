@@ -18,7 +18,9 @@ export default function MaintenanceBanner({
 }: MaintenanceBannerProps) {
     const next = windows[0]
 
-    if (!next) return null
+    if (!next) {
+        return null
+    }
 
     const isActive = next.start <= at && at < next.end
 

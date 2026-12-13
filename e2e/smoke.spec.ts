@@ -3,9 +3,12 @@ import { expect, test } from '@playwright/test'
 
 test('renders the demo page without errors', async ({ page }) => {
     const errors: string[] = []
+
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', message => {
-        if (message.type() === 'error') errors.push(message.text())
+        if (message.type() === 'error') {
+            errors.push(message.text())
+        }
     })
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -21,6 +24,7 @@ test('renders the demo page without errors', async ({ page }) => {
 test('expands a row and puts it in the URL', async ({ page }) => {
     await page.goto('/')
     const row = page.getByRole('button', { name: /Public API/ })
+
     await row.click()
     await expect(row).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByText('Response time, last 24 hours')).toBeVisible()
@@ -48,6 +52,7 @@ test('fits a phone screen', async ({ page }) => {
     const overflows = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth
     )
+
     expect(overflows).toBe(false)
 })
 
@@ -75,17 +80,20 @@ test('does not shift the layout while loading', async ({ page }) => {
                 }, 1_000)
             })
     )
+
     expect(shift).toBeLessThan(0.01)
 })
 
 test('serves the badge and the feed', async ({ request }) => {
     const badge = await request.get('/badge.svg')
+
     expect(badge.headers()['content-type']).toContain('image/svg+xml')
     expect(await badge.text()).toContain('operational')
     expect(
         await (await request.get('/badge.svg?monitor=public-api')).text()
     ).toContain('Public API')
     const feed = await request.get('/feed.xml')
+
     expect(feed.headers()['content-type']).toContain('application/atom+xml')
     expect(await feed.text()).toContain('2 services were down')
 })
@@ -95,6 +103,7 @@ test('sends security and cache headers with the page', async ({
     request,
 }) => {
     const response = await request.get('/')
+
     expect(response.headers()['content-security-policy']).toContain(
         "default-src 'self'"
     )
@@ -105,6 +114,7 @@ test('sends security and cache headers with the page', async ({
         .first()
         .getAttribute('src')
     const asset = await request.get(script ?? '')
+
     expect(asset.headers()['cache-control']).toContain('immutable')
 })
 
@@ -115,14 +125,20 @@ test('skips the expand animation when motion is reduced', async ({ page }) => {
         const row = [...document.querySelectorAll('button')].find(button =>
             button.textContent.includes('Public API')
         )
-        if (row) row.click()
+
+        if (row) {
+            row.click()
+        }
+
         await new Promise(requestAnimationFrame)
         await new Promise(requestAnimationFrame)
         const details = document.querySelector(
             '#public-api [data-slot="collapsible-content"]'
         )
+
         return details ? getComputedStyle(details).opacity : null
     })
+
     expect(opacity).toBe('1')
 })
 
@@ -137,9 +153,11 @@ test.describe('on a phone', () => {
         await page.goto('/')
         const bars = page.locator('[role="img"]').first()
         const day = page.getByRole('dialog')
+
         await bars.locator('[data-index="89"]').tap()
         await expect(day).toContainText(/uptime|No data/)
         const today = await day.textContent()
+
         await bars.locator('[data-index="80"]').tap()
         await expect(day).not.toHaveText(today ?? '')
         await page.getByRole('heading', { level: 1 }).tap()
@@ -153,6 +171,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.goto('/')
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
         const { violations } = await new AxeBuilder({ page }).analyze()
+
         expect(violations.map(violation => violation.id)).toEqual([])
     })
 }

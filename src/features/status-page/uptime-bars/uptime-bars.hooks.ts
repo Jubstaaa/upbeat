@@ -12,27 +12,41 @@ export function useActiveBar() {
     const [active, setActive] = useState<ActiveBar | null>(null)
 
     const handleHover = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        if (event.pointerType === 'touch') return
+        if (event.pointerType === 'touch') {
+            return
+        }
+
         const bar = toActiveBar(event.target, false)
-        if (bar) setActive(bar)
+
+        if (bar) {
+            setActive(bar)
+        }
     }, [])
 
     const handlePress = useCallback((event: PointerEvent<HTMLDivElement>) => {
         const bar = toActiveBar(event.target, event.pointerType === 'touch')
-        if (bar) setActive(bar)
+
+        if (bar) {
+            setActive(bar)
+        }
     }, [])
 
     const handleLeave = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        if (event.pointerType !== 'touch') setActive(null)
+        if (event.pointerType !== 'touch') {
+            setActive(null)
+        }
     }, [])
 
     const handleOpenChange = useCallback((isOpen: boolean) => {
-        if (!isOpen) setActive(null)
+        if (!isOpen) {
+            setActive(null)
+        }
     }, [])
 
     const handlePointerDownOutside = useCallback((event: Event) => {
-        if (barsRef.current?.contains(event.target as Node))
+        if (barsRef.current?.contains(event.target as Node)) {
             event.preventDefault()
+        }
     }, [])
 
     const handleOpenAutoFocus = useCallback((event: Event) => {

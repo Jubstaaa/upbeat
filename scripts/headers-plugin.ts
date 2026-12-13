@@ -8,7 +8,10 @@ import {
 export function headersFile(): Plugin {
     return {
         async generateBundle() {
-            if (this.environment.name !== 'client') return
+            if (this.environment.name !== 'client') {
+                return
+            }
+
             this.emitFile({
                 fileName: '_headers',
                 source: serializeHeadersFile(await getHeaderRules()),

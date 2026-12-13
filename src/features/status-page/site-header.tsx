@@ -28,6 +28,7 @@ export default function SiteHeader({
         const timer = setInterval(() => {
             setNow(Date.now())
         }, TICK_MS)
+
         return () => {
             clearInterval(timer)
         }

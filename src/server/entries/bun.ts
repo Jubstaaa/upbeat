@@ -11,6 +11,7 @@ import { getStatus } from '@/server/status/status'
 const CLIENT_DIR = './dist/client'
 
 const app = new Hono()
+
 app.use(sentry(app, { ...sentryOptions, dsn: process.env.GLITCHTIP_DSN }))
 app.use(securityHeaders)
 app.use('/assets/*', async (c, next) => {

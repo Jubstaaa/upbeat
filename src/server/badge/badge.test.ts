@@ -33,6 +33,7 @@ describe('getBadgeContent', () => {
             label: 'status',
             message: 'unknown',
         }
+
         expect(getBadgeContent(ok, 'nope')).toEqual(unknown)
         expect(getBadgeContent({ kind: 'error' }, null)).toEqual(unknown)
         expect(getBadgeContent({ kind: 'setup' }, 'public-api')).toEqual(
@@ -48,6 +49,7 @@ describe('renderBadge', () => {
             label: 'status',
             message: 'operational',
         })
+
         expect(svg).toMatch(/^<svg /)
         expect(svg).toContain('aria-label="status: operational"')
         expect(svg).toContain('fill="#22a06b"')
@@ -59,12 +61,14 @@ describe('renderBadge', () => {
             label: '<b>R&D</b>',
             message: 'up',
         })
+
         expect(svg).toContain('&lt;b&gt;R&amp;D&lt;/b&gt;')
         expect(svg).not.toContain('<b>')
     })
 
     it('widens with longer text', () => {
         const width = (svg: string) => Number(/width="(\d+)"/.exec(svg)?.[1])
+
         expect(
             width(
                 renderBadge({

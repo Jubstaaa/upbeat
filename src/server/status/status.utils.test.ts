@@ -63,6 +63,7 @@ function status(state: MonitorStatus['state']): MonitorStatus {
 describe('days', () => {
     it('covers the last 90 UTC days ending today', () => {
         const days = getDayStarts(NOW)
+
         expect(days).toHaveLength(HISTORY_DAYS)
         expect(days[0]).toBe(FIRST_DAY)
         expect(days.at(-1)).toBe(TODAY)
@@ -71,6 +72,7 @@ describe('days', () => {
     it('builds one range per day plus the whole span', () => {
         const query = buildQuery(NOW)
         const parts = query.ranges.split('-')
+
         expect(parts).toHaveLength(HISTORY_DAYS + 1)
         expect(parts[0]).toBe(`${FIRST_DAY}_${FIRST_DAY + DAY_SECONDS}`)
         expect(parts.at(-1)).toBe(`${FIRST_DAY}_${NOW}`)
@@ -127,6 +129,7 @@ describe('toStatusData', () => {
                     makeMonitor({ friendly_name: `m${code}`, status: code }),
                 ])[0]!.state
         )
+
         expect(states).toEqual([
             'paused',
             'pending',
@@ -143,6 +146,7 @@ describe('toStatusData', () => {
                 create_datetime: FIRST_DAY + 10 * DAY_SECONDS + 3_600,
             }),
         ])
+
         expect(monitor!.days.slice(0, 10)).toEqual(Array(10).fill(null))
         expect(monitor!.days[10]).toBe(100)
         expect(monitor!.uptime).toBe(100)
@@ -152,9 +156,11 @@ describe('toStatusData', () => {
         const [monitor] = allMonitors([
             makeMonitor({ custom_uptime_ranges: '100.000-99' }),
         ])
+
         expect(monitor!.days.every(day => day === null)).toBe(true)
         expect(monitor!.uptime).toBeNull()
         const [empty] = allMonitors([makeMonitor({ custom_uptime_ranges: '' })])
+
         expect(empty!.uptime).toBeNull()
     })
 
@@ -167,6 +173,7 @@ describe('toStatusData', () => {
                 ],
             }),
         ])
+
         expect(monitor!.averageResponseTime).toBe(200)
         expect(monitor!.responseTimes).toEqual([
             { at: NOW - 600, ms: 90 },
@@ -188,6 +195,7 @@ describe('toStatusData', () => {
             ],
             NOW
         )
+
         expect(
             data.groups.map(group => [
                 group.name,
@@ -205,6 +213,7 @@ describe('toStatusData', () => {
             makeMonitor({ friendly_name: 'EU / API', id: 5 }),
             makeMonitor({ friendly_name: 'US / API', id: 3 }),
         ]).map(monitor => monitor.id)
+
         expect(ids).toEqual(['api-5', 'api'])
     })
 
@@ -219,6 +228,7 @@ describe('toStatusData', () => {
                 status: 9,
             }),
         ])
+
         expect(monitor!.outages).toEqual([
             { end: null, start: NOW - 300 },
             { end: NOW - 6_600, start: NOW - 7_200 },
@@ -231,6 +241,7 @@ describe('toStatusData', () => {
             duration: 60,
             type: 1,
         }))
+
         expect(allMonitors([makeMonitor({ logs })])[0]!.outages).toHaveLength(
             10
         )
@@ -261,6 +272,7 @@ describe('toStatusData', () => {
             ],
             NOW
         )
+
         expect(data.maintenance).toEqual([
             { end: NOW + 7_200, name: 'Upgrade', start: NOW + 3_600 },
         ])
@@ -268,6 +280,7 @@ describe('toStatusData', () => {
 
     it('stamps the data with the fetch time and is never stale', () => {
         const data = toStatusData([], NOW)
+
         expect(data).toMatchObject({
             groups: [],
             incidents: [],
@@ -320,6 +333,7 @@ describe('mergeIncidents', () => {
             start: index * 10_000,
         }))
         const incidents = mergeIncidents(entries)
+
         expect(incidents).toHaveLength(10)
         expect(incidents[0]!.start).toBe(110_000)
     })

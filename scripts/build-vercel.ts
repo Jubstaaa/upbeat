@@ -18,8 +18,10 @@ const result = await Bun.build({
     outdir: FUNCTION,
     target: 'node',
 })
-if (!result.success)
+
+if (!result.success) {
     throw new AggregateError(result.logs, 'Vercel function build failed')
+}
 
 await writeFile(
     `${FUNCTION}/.vc-config.json`,

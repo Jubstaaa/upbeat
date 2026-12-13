@@ -9,6 +9,7 @@ describe('SERVER_ROUTES', () => {
             { config: 'wrangler.jsonc', env: 'production' },
             { hideWarnings: true }
         )
+
         expect(config.assets?.run_worker_first).toEqual(SERVER_ROUTES)
     })
 })

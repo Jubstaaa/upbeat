@@ -23,9 +23,9 @@ export default function MonitorGroup({
             <ul className="rounded-xl border border-border bg-card shadow-xs">
                 {group.monitors.map(monitor => (
                     <MonitorRow
+                        key={monitor.id}
                         dayStarts={dayStarts}
                         isOpen={openId === monitor.id}
-                        key={monitor.id}
                         monitor={monitor}
                         onToggle={onToggle}
                     />

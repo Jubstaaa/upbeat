@@ -25,6 +25,7 @@ export function summarize(
     const pending = watched.filter(
         monitor => monitor.state === 'pending'
     ).length
+
     return {
         activeMaintenance,
         down,

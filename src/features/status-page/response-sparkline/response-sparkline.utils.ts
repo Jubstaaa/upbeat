@@ -12,12 +12,17 @@ export function buildSparkline(
 ): string {
     const first = points[0]
     const last = points[points.length - 1]
-    if (points.length < 2 || !first || !last) return ''
+
+    if (points.length < 2 || !first || !last) {
+        return ''
+    }
+
     const values = points.map(point => point.ms)
     const x = scaleLinear().domain([first.at, last.at]).range([0, width])
     const y = scaleLinear()
         .domain([Math.min(...values), Math.max(...values)])
         .range([height - INSET, INSET])
+
     return (
         line<ResponseTime>()
             .x(point => x(point.at))

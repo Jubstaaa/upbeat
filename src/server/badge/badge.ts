@@ -28,18 +28,28 @@ export function getBadgeContent(
     result: StatusResult,
     monitorId: null | string
 ): BadgeContent {
-    if (result.kind !== 'ok') return UNKNOWN
+    if (result.kind !== 'ok') {
+        return UNKNOWN
+    }
+
     const { data } = result
-    if (!monitorId)
+
+    if (!monitorId) {
         return {
             color: OVERALL_COLORS[data.overall],
             label: 'status',
             message: data.overall,
         }
+    }
+
     const monitor = data.groups
         .flatMap(group => group.monitors)
         .find(entry => entry.id === monitorId)
-    if (!monitor) return UNKNOWN
+
+    if (!monitor) {
+        return UNKNOWN
+    }
+
     return {
         color: MONITOR_COLORS[monitor.state],
         label: monitor.name,

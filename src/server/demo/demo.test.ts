@@ -39,6 +39,7 @@ describe('demo data', () => {
 
     it('shows the blog as created 40 days ago', () => {
         const blog = data.groups[2]!.monitors[0]!
+
         expect(blog.days.filter(day => day === null)).toHaveLength(49)
     })
 

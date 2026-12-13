@@ -13,6 +13,7 @@ export function useLocationHash(): [string, HashSetter] {
 
     const setHash = useCallback((value: string) => {
         const { pathname, search } = window.location
+
         window.history.replaceState(
             null,
             '',
@@ -29,14 +30,19 @@ export function usePageChrome(
     data: null | StatusData
 ) {
     useEffect(() => {
-        if (!site) return
+        if (!site) {
+            return
+        }
+
         const root = document.documentElement
+
         document.title = data
             ? getDocumentTitle(data.overall, site.title)
             : site.title
         document
             .querySelector('link[rel="icon"]')
             ?.setAttribute('href', getFavicon(data?.overall ?? null))
+
         if (site.accentColor) {
             root.dataset.accent = ''
             root.style.setProperty('--accent', site.accentColor)
@@ -54,6 +60,7 @@ function getSnapshot(): string {
 
 function subscribe(onChange: () => void): () => void {
     window.addEventListener('hashchange', onChange)
+
     return () => {
         window.removeEventListener('hashchange', onChange)
     }
