@@ -6,7 +6,7 @@ A beautiful, animated status page for UptimeRobot. One read-only API key, no dat
 
 <p align="center"><img src="assets/demo.gif" alt="upbeat showing six services, a heartbeat animation and 90-day uptime bars" width="800"></p>
 
-**Live demo:** [status.webgooh.tech](https://status.webgooh.tech)
+**Live demo:** [status.ilkerbalcilar.com](https://status.ilkerbalcilar.com)
 
 ## Features
 
@@ -91,11 +91,10 @@ Name a monitor `Group / Name` in UptimeRobot and it appears under that group: `W
 
 ### Badges
 
-Live from [status.webgooh.tech](https://status.webgooh.tech):
+Live from [status.ilkerbalcilar.com](https://status.ilkerbalcilar.com):
 
-[![status](https://status.webgooh.tech/badge.svg)](https://status.webgooh.tech)
-[![webgooh.tech](https://status.webgooh.tech/badge.svg?monitor=webgooh-tech)](https://status.webgooh.tech/#webgooh-tech)
-[![ilkerbalcilar.com](https://status.webgooh.tech/badge.svg?monitor=ilkerbalcilar-com)](https://status.webgooh.tech/#ilkerbalcilar-com)
+[![status](https://status.ilkerbalcilar.com/badge.svg)](https://status.ilkerbalcilar.com)
+[![ilkerbalcilar.com](https://status.ilkerbalcilar.com/badge.svg?monitor=ilkerbalcilar-com)](https://status.ilkerbalcilar.com/#ilkerbalcilar-com)
 
 Add them to your own README:
 

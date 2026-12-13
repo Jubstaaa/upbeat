@@ -84,9 +84,9 @@ describe('days', () => {
 
 describe('parseName', () => {
     it('splits a group from the name', () => {
-        expect(parseName('Websites / webgooh.tech')).toEqual({
+        expect(parseName('Websites / example.com')).toEqual({
             group: 'Websites',
-            name: 'webgooh.tech',
+            name: 'example.com',
         })
     })
 
