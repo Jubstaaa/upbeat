@@ -30,7 +30,7 @@ flowchart LR
     page -->|every minute| api[Hono API: /api/status, badge, feed]
     api --> cache[(Memory and edge cache, 1 minute)]
     cache -->|at most once a minute| ur[UptimeRobot getMonitors]
-    api -.-> gt[GlitchTip, optional]
+    api -.-> sentry[Sentry, optional]
 ```
 
 A Vite-built React page plus a small [Hono](https://hono.dev) API. On Cloudflare the same code runs as one Worker with static assets; in Docker, Bun serves both; on Vercel the API is one Node.js function. The API returns only what the page shows, and if UptimeRobot is unreachable the last good data stays with a "Data may be out of date" note.
@@ -75,7 +75,7 @@ The local Worker reads `.dev.vars` (see `.dev.vars.example`); `bun run start` an
 | `GLITCHTIP_DSN`       | no               |                           | Report server errors                              |
 | `VITE_GLITCHTIP_DSN`  | no               |                           | Report browser errors; set at build time          |
 
-Invalid values are ignored with a log line, never a crash. The two DSNs take any Sentry-compatible DSN, such as [GlitchTip](https://glitchtip.com)'s: without them nothing is reported and the browser bundle has no error SDK. Reports leave out request details, user data and breadcrumbs ([`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip)); the build adds the DSN's origin to the Content Security Policy. Set `SITE_URL` when upbeat runs behind a proxy, so feed links use your public address.
+Invalid values are ignored with a log line, never a crash. The two DSNs take any Sentry-compatible DSN, such as Sentry's or a self-hosted [GlitchTip](https://glitchtip.com)'s: without them nothing is reported and the browser bundle has no error SDK. Reports leave out request details, user data and breadcrumbs (`src/lib/sentry.ts`); the build adds the DSN's origin to the Content Security Policy. Set `SITE_URL` when upbeat runs behind a proxy, so feed links use your public address.
 
 ### Try it without a key
 

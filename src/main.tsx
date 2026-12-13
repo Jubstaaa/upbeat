@@ -8,10 +8,10 @@ import Providers from '@/providers/providers'
 
 import './styles/globals.css'
 
-const glitchtipDsn = import.meta.env.VITE_GLITCHTIP_DSN
-if (glitchtipDsn) {
-    void import('@/lib/glitchtip').then(({ initGlitchtip }) => {
-        initGlitchtip(glitchtipDsn)
+const sentryDsn = import.meta.env.VITE_GLITCHTIP_DSN
+if (sentryDsn) {
+    void import('@/lib/sentry-browser').then(({ initSentry }) => {
+        initSentry(sentryDsn)
     })
 }
 
