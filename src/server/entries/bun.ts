@@ -20,6 +20,8 @@ app.use('/assets/*', async (c, next) => {
 })
 app.route('/', createApp({ getConfig, getStatus }))
 app.use('*', serveStatic({ root: CLIENT_DIR }))
-app.get('*', serveStatic({ path: `${CLIENT_DIR}/index.html` }))
+app.notFound(async c =>
+    c.html(await Bun.file(`${CLIENT_DIR}/404.html`).text(), 404)
+)
 
 export default { fetch: app.fetch, port: Number(process.env.PORT ?? 3000) }
