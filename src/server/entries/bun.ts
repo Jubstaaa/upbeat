@@ -2,7 +2,7 @@ import { serveStatic } from '@hono/bun'
 import { sentry } from '@sentry/hono/bun'
 import { Hono } from 'hono'
 
-import { sentryOptions } from '@/lib/sentry'
+import { sentryDsn, sentryOptions } from '@/lib/sentry'
 import { getConfig } from '@/server/config/config'
 import { ASSET_CACHE_CONTROL, securityHeaders } from '@/server/security-headers'
 import { createApp } from '@/server/server'
@@ -12,7 +12,7 @@ const CLIENT_DIR = './dist/client'
 
 const app = new Hono()
 
-app.use(sentry(app, { ...sentryOptions, dsn: process.env.GLITCHTIP_DSN }))
+app.use(sentry(app, { ...sentryOptions, dsn: sentryDsn(process.env) }))
 app.use(securityHeaders)
 app.use('/assets/*', async (c, next) => {
     await next()

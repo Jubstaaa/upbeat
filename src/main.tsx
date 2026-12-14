@@ -8,7 +8,7 @@ import Providers from '@/providers/providers'
 
 import './styles/globals.css'
 
-const sentryDsn = import.meta.env.VITE_GLITCHTIP_DSN
+const sentryDsn = import.meta.env.VITE_SENTRY_DSN
 
 if (sentryDsn) {
     void import('@/lib/sentry-browser').then(({ initSentry }) => {

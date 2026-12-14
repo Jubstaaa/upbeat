@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
 import { secureHeaders } from 'hono/secure-headers'
 
+import { sentryDsn } from '../lib/sentry'
+
 export interface HeaderRule {
     headers: Record<string, string>
     path: string
@@ -26,7 +28,7 @@ export const securityHeaders = secureHeaders({
         connectSrc: [
             "'self'",
             'https://cloudflareinsights.com',
-            ...reportingOrigins(process.env.VITE_GLITCHTIP_DSN),
+            ...reportingOrigins(sentryDsn(process.env, 'VITE_')),
         ],
         defaultSrc: ["'self'"],
         fontSrc: ["'self'", 'data:'],

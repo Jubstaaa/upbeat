@@ -113,7 +113,7 @@ jobs:
             url: https://status.ilkerbalcilar.com
             node-version-file: .node-version
             env: |
-                VITE_GLITCHTIP_DSN=${{ vars.VITE_GLITCHTIP_DSN }}
+                VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
                 VITE_RELEASE_ID=${{ github.sha }}
                 SENTRY_RELEASE=${{ github.sha }}
                 SENTRY_ORG=ilkerbalcilar
