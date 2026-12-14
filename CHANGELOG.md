@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0](https://github.com/Jubstaaa/upbeat/compare/v1.2.4...v1.3.0) (2026-12-14)
+
+
+### Features
+
+* read the Sentry DSN from SENTRY_DSN and VITE_SENTRY_DSN ([#155](https://github.com/Jubstaaa/upbeat/issues/155)) ([45488f6](https://github.com/Jubstaaa/upbeat/commit/45488f621993e25ee67c304de7b40b84bba82cd9))
+
+
+### Bug Fixes
+
+* upload source maps to Sentry instead of publishing them ([#151](https://github.com/Jubstaaa/upbeat/issues/151)) ([0496047](https://github.com/Jubstaaa/upbeat/commit/0496047068ea5858dfa759af316e6947bcb2ca05))
+
 ## [1.2.4](https://github.com/Jubstaaa/upbeat/compare/v1.2.3...v1.2.4) (2026-12-13)
 
 
