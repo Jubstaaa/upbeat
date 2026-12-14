@@ -37,7 +37,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@aa0ab520c9ea1c228921a6b1c41ef158a1f8f044 # v8.6.0
         with:
             image: ghcr.io/jubstaaa/upbeat
             push: true
