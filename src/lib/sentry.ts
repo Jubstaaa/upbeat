@@ -1,4 +1,9 @@
-import type { ErrorEvent, Options } from '@sentry/core'
+import type { Integration, Options } from '@sentry/core'
+
+import {
+    sentryBrowserOptions as sharedBrowserOptions,
+    sentryOptions as sharedOptions,
+} from '@jubstaa/sentry-config'
 
 const SESSION_INTEGRATIONS = new Set([
     'BrowserSession',
@@ -6,40 +11,16 @@ const SESSION_INTEGRATIONS = new Set([
     'ProcessSession',
 ])
 
+function withoutSessions(integrations: Integration[]): Integration[] {
+    return integrations.filter(({ name }) => !SESSION_INTEGRATIONS.has(name))
+}
+
 export const sentryOptions = {
-    beforeSend: withoutServerName,
-    dataCollection: {
-        cookies: false,
-        databaseQueryData: false,
-        genAI: { inputs: false, outputs: false },
-        graphQL: { document: false, variables: false },
-        httpBodies: [],
-        httpHeaders: false,
-        stackFrameVariables: false,
-        urlQueryParams: false,
-        userInfo: false,
-    },
-    denyUrls: [
-        /^chrome-extension:\/\//,
-        /^moz-extension:\/\//,
-        /^safari(-web)?-extension:\/\//,
-    ],
-    ignoreErrors: [
-        'ResizeObserver loop completed with undelivered notifications.',
-        'ResizeObserver loop limit exceeded',
-        'AbortError',
-        'The operation was aborted',
-        'The user aborted a request',
-        'Non-Error promise rejection captured',
-    ],
-    integrations: integrations =>
-        integrations.filter(({ name }) => !SESSION_INTEGRATIONS.has(name)),
-    maxBreadcrumbs: 0,
-    sendClientReports: false,
+    ...sharedOptions,
+    integrations: withoutSessions,
 } satisfies Options
 
-function withoutServerName(event: ErrorEvent): ErrorEvent {
-    delete event.server_name
-
-    return event
-}
+export const sentryBrowserOptions = {
+    ...sharedBrowserOptions,
+    integrations: withoutSessions,
+} satisfies Options
