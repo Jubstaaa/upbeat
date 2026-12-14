@@ -160,7 +160,7 @@ Images are published for `linux/amd64` and `linux/arm64`. Tags follow the releas
 
 ### This repository's own releases
 
-Every push to `main` runs `ci.yml`; once its `check` passed, the `release` job runs release-please, which opens the release pull request, and, when the push changed the app, the `deploy` job runs the `cloudflare-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), which builds and deploys the live demo in the `Production` environment. The tag of a merged release pull request runs `release.yml`, which builds and pushes the multi-arch Docker image and publishes the GitHub release. After a deploy, the shared Playwright smoke test checks the live demo in Desktop Chrome and on an iPhone 15, and fails when `/api/status` does not answer 200. `rollback.yml` serves a previous Worker version on demand.
+Every push to `main` runs `ci.yml`; once its `check` passed, the `release` job runs release-please, which opens the release pull request, and, when the push changed the app, the `deploy` job runs the `cloudflare-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), which builds and deploys the live demo in the `Production` environment. The tag of a merged release pull request runs `release.yml`, which builds, scans, attests and pushes the multi-arch Docker image with the `image` workflow of deploy-actions and publishes the GitHub release. After a deploy, the shared Playwright smoke test checks the live demo in Desktop Chrome and on an iPhone 15, and fails when `/api/status` does not answer 200. `rollback.yml` serves a previous Worker version on demand.
 
 ## License
 

@@ -64,6 +64,7 @@ jobs:
         uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
         with:
             image: upbeat
+            platforms: linux/amd64,linux/arm64
 
     check:
         if: always()
