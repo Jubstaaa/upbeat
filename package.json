@@ -65,7 +65,7 @@
     "devDependencies": {
         "@axe-core/playwright": "^4.14.0",
         "@cloudflare/vite-plugin": "^1.70.1",
-        "@jubstaa/config": "^5.2.0",
+        "@jubstaa/config": "^5.3.0",
         "@lhci/cli": "0.16.1",
         "@playwright/test": "^1.65.0",
         "@sentry/vite-plugin": "^11.23.0",
