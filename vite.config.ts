@@ -6,6 +6,13 @@ import path from 'node:path'
 import { defineConfig } from 'vite'
 
 import { headersFile } from './scripts/headers-plugin'
+import { sentryDsn } from './src/lib/sentry'
+
+const browserSentryDsn = sentryDsn(process.env, 'VITE_')
+
+if (browserSentryDsn) {
+    process.env.VITE_SENTRY_DSN = browserSentryDsn
+}
 
 export default defineConfig({
     plugins: [
