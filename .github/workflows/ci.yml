@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             build: false
             hadolint-preset: http
@@ -43,7 +43,7 @@ jobs:
 
     smoke:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             node-version-file: .node-version
             build-script: build
@@ -53,7 +53,7 @@ jobs:
 
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             node-version-file: .node-version
 
@@ -61,7 +61,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             image: upbeat
             platforms: linux/amd64,linux/arm64
@@ -104,16 +104,19 @@ jobs:
     deploy:
         needs: [check, app-changed]
         if: ${{ !cancelled() && github.event_name == 'push' && needs.app-changed.outputs.app == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-deploy.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-deploy.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         permissions:
             contents: read
+            id-token: write
             issues: write
         with:
             ci-result: ${{ needs.check.result }}
             url: https://status.ilkerbalcilar.com
             node-version-file: .node-version
+            infisical-identity-id: c62861eb-3863-4872-b18f-5836b2ef6c07
+            infisical-project-slug: public-env-bix-s
+            infisical-secret-path: /upbeat
             env: |
-                VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
                 VITE_RELEASE_ID=${{ github.sha }}
                 SENTRY_RELEASE=${{ github.sha }}
                 SENTRY_ORG=ilkerbalcilar
@@ -129,7 +132,7 @@ jobs:
         if: ${{ !cancelled() && needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             base-urls: https://status.ilkerbalcilar.com
             wait-for-url: 60
@@ -143,7 +146,7 @@ jobs:
             contents: write
             pull-requests: write
         steps:
-            - uses: Jubstaaa/deploy-actions/release-please@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+            - uses: Jubstaaa/deploy-actions/release-please@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
               with:
                   client-id: ${{ vars.APP_CLIENT_ID }}
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
