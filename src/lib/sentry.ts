@@ -18,6 +18,7 @@ function withoutSessions(integrations: Integration[]): Integration[] {
 export const sentryOptions = {
     ...sharedOptions,
     integrations: withoutSessions,
+    tracesSampleRate: 0.2,
 } satisfies Options
 
 export const sentryBrowserOptions = {
