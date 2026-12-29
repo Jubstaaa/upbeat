@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0](https://github.com/Jubstaaa/upbeat/compare/v1.3.0...v1.4.0) (2026-12-29)
+
+
+### Features
+
+* sample server traces in Sentry ([#168](https://github.com/Jubstaaa/upbeat/issues/168)) ([2c898e7](https://github.com/Jubstaaa/upbeat/commit/2c898e747a895ee5b3a456c48a92a2a4351e2a80))
+
+
+### Bug Fixes
+
+* **deps:** update dependency motion to v15 ([#150](https://github.com/Jubstaaa/upbeat/issues/150)) ([110a6bb](https://github.com/Jubstaaa/upbeat/commit/110a6bb527cb81acc2feb140acdf23cfa2430e70))
+
 ## [1.3.0](https://github.com/Jubstaaa/upbeat/compare/v1.2.4...v1.3.0) (2026-12-14)
 
 
