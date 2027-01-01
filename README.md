@@ -125,7 +125,7 @@ Subscribe to `https://status.example.com/feed.xml` in any feed reader to hear ab
 docker compose run --rm dev bun run verify
 ```
 
-The Playwright smoke test (`bun run test:e2e`) and Lighthouse (`bun run lighthouse`) need a browser, which the dev image does not ship; CI runs both on every pull request, together with a shared smoke test of the demo server in Desktop Chrome and on an iPhone 15.
+Lighthouse audits the live site every Monday with the shared score assertions and opens an issue when it fails (`lighthouse.yml`). The Playwright smoke test (`bun run test:e2e`) needs a browser, which the dev image does not ship; CI runs it on every pull request, together with a shared smoke test of the demo server in Desktop Chrome and on an iPhone 15.
 
 ## Deployment
 
