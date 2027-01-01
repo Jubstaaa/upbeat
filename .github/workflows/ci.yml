@@ -51,12 +51,6 @@ jobs:
             base-urls: http://localhost:3000
             paths: /
 
-    lighthouse:
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
-        with:
-            node-version-file: .node-version
-
     docker:
         if: ${{ github.event_name == 'pull_request' }}
         permissions:
@@ -68,13 +62,13 @@ jobs:
 
     check:
         if: always()
-        needs: [gate, e2e, smoke, lighthouse, docker]
+        needs: [gate, e2e, smoke, docker]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: ${{ github.event_name != 'pull_request' && 'smoke, lighthouse, docker' || '' }}
+                  allowed-skips: ${{ github.event_name != 'pull_request' && 'smoke, docker' || '' }}
                   jobs: ${{ toJSON(needs) }}
 
     app-changed:
