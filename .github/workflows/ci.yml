@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             build: false
             hadolint-preset: http
@@ -43,7 +43,7 @@ jobs:
 
     smoke:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             node-version-file: .node-version
             build-script: build
@@ -55,7 +55,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             image: upbeat
             platforms: linux/amd64,linux/arm64
@@ -98,7 +98,7 @@ jobs:
     deploy:
         needs: [check, app-changed]
         if: ${{ !cancelled() && github.event_name == 'push' && needs.app-changed.outputs.app == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-deploy.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/cloudflare-deploy.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         permissions:
             contents: read
             id-token: write
@@ -126,7 +126,7 @@ jobs:
         if: ${{ !cancelled() && needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             base-urls: https://status.ilkerbalcilar.com
             wait-for-url: 60
@@ -140,7 +140,7 @@ jobs:
             contents: write
             pull-requests: write
         steps:
-            - uses: Jubstaaa/deploy-actions/release-please@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+            - uses: Jubstaaa/deploy-actions/release-please@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
               with:
                   client-id: ${{ vars.APP_CLIENT_ID }}
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
